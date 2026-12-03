@@ -1,0 +1,6 @@
+{
+  "name": "IDM Creative Space",
+  "description": "IDM Creative Space — Social media growth studio for Indian brands featuring Instagram Reels, YouTube Shorts, regional hooks, interactive monthly reporting, and transparent INR packages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

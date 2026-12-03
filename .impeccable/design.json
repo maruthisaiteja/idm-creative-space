@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T08:35:00Z",
+  "title": "Design System: IDM Creative Space",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Deep Studio Navy",
+        "canonical": "#092344",
+        "tonalRamp": ["#06172e", "#092344", "#132c68", "#2d4580", "#526074", "#8c99ad", "#c7d0dd", "#eff2f7"]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Sunburst Gold",
+        "canonical": "#ffd21e",
+        "tonalRamp": ["#8a6500", "#c29000", "#f2b705", "#ffd21e", "#ffe055", "#ffeb8c", "#fff6cf", "#fffbeb"]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Editorial Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#092344", "#526074", "#7e8b9d", "#adb6c2", "#d8dde5", "#edf0f4", "#f7f5ef", "#ffffff"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headlines." },
+      "h2": { "displayName": "Section Title", "purpose": "Section headings." },
+      "h3": { "displayName": "Card Title", "purpose": "Bento and pricing titles." },
+      "editorial": { "displayName": "Editorial Italic", "purpose": "Inline italic emphasis." },
+      "body": { "displayName": "Body", "purpose": "Standard readable body copy." },
+      "body-sm": { "displayName": "Small Body", "purpose": "Card descriptions and pills." },
+      "caption": { "displayName": "Caption", "purpose": "Metadata and fine labels." },
+      "mono": { "displayName": "Tabular Mono", "purpose": "INR pricing and benchmark metrics." }
+    },
+    "shadows": [
+      { "name": "card-soft", "value": "0 12px 32px -18px rgba(9, 35, 68, 0.14)", "purpose": "Resting card depth." },
+      { "name": "bezel-lift", "value": "0 24px 60px -20px rgba(9, 35, 68, 0.34)", "purpose": "Phone mockups and stacked deck." }
+    ],
+    "motion": [
+      { "name": "idm-ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Exponential deceleration." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Navy CTA",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "3D-beveled Deep Navy pill CTA for primary conversion actions.",
+      "html": "<button class=\"ds-btn-navy\">Book discovery call</button>",
+      "css": ".ds-btn-navy { background: linear-gradient(180deg, #132c68 0%, #092344 100%); color: #ffffff; border-radius: 9999px; padding: 12px 24px; font-weight: 600; border: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 28px -10px rgba(9,35,68,0.42); transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer; } .ds-btn-navy:hover { transform: translateY(-1.5px); } .ds-btn-navy:active { transform: scale(0.96); }"
+    },
+    {
+      "name": "Secondary Gold CTA",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Sunburst Gold pill CTA for WhatsApp quick actions and featured dark cards.",
+      "html": "<button class=\"ds-btn-gold\">Chat on WhatsApp</button>",
+      "css": ".ds-btn-gold { background: linear-gradient(180deg, #ffe055 0%, #ffd21e 100%); color: #092344; border-radius: 9999px; padding: 12px 20px; font-weight: 600; border: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.65), 0 10px 24px -10px rgba(242,183,5,0.45); transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer; } .ds-btn-gold:hover { transform: translateY(-1.5px); } .ds-btn-gold:active { transform: scale(0.96); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Sunlit Editorial Studio",
+    "overview": "Airy pastel editorial canvas anchored in Deep Navy and Sunburst Gold.",
+    "keyCharacteristics": ["Deep Navy & Sunburst Gold ink", "Smooth rAF dual-row marquees", "Non-overlapping phone podium", "Downward-layered interactive deck"],
+    "rules": [],
+    "dos": ["Do keep 48px+ vertical clearance above podium phones and drive marquees smoothly via SmoothMarquee."],
+    "donts": ["Don't stack cards upward with negative margins or pause whole sections on container hover."]
+  }
+}

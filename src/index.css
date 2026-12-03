@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+:root {
+  --idm-white: #ffffff;
+  --idm-canvas: #ffffff;
+  --idm-warm: #f7f5ef;
+  --idm-surface: #f7f8fa;
+  --idm-navy: #092344;
+  --idm-navy-deep: #06172e;
+  --idm-navy-royal: #132c68;
+  --idm-ink: #092344;
+  --idm-muted: #526074;
+  --idm-subtle: #5b6a7e;
+  --idm-border: rgba(9, 35, 68, 0.09);
+  --idm-hairline: rgba(9, 35, 68, 0.06);
+  --idm-mint: #cfe8da;
+  --idm-peach: #f9dcc4;
+  --idm-lavender: #dcd6f4;
+  --idm-sky: #d3e7f2;
+  --idm-sage: #b5d49a;
+  --idm-blush: #fde7ea;
+  --idm-gold: #ffd21e;
+  --idm-gold-warm: #f2b705;
+  --idm-sun-wash: #fff6cf;
+  --shadow-card:
+    0 1px 2px rgba(9, 35, 68, 0.04),
+    0 12px 32px -18px rgba(9, 35, 68, 0.14);
+}
+
+@layer base {
+  html {
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #ffffff;
+    color: var(--idm-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-gutter: stable;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  blockquote,
+  figcaption {
+    text-wrap: pretty;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--idm-navy);
+    outline-offset: 2px;
+  }
+}
+
+.font-serif-editorial {
+  font-family: "Source Serif 4", Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature 3D-beveled Deep Navy CTA matching IDM Creative Space brand ink */
+.idm-btn-navy {
+  background: linear-gradient(180deg, #132c68 0%, #092344 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(9, 35, 68, 0.28),
+    0 12px 28px -10px rgba(9, 35, 68, 0.42);
+  transition-property: transform, box-shadow, background-color;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.idm-btn-navy:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 4px rgba(9, 35, 68, 0.3),
+    0 16px 34px -10px rgba(9, 35, 68, 0.5);
+}
+
+.idm-btn-navy:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.idm-btn-gold {
+  background: linear-gradient(180deg, #ffe055 0%, #ffd21e 100%);
+  color: #092344;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 1px 2px rgba(9, 35, 68, 0.12),
+    0 10px 24px -10px rgba(242, 183, 5, 0.45);
+  transition-property: transform, box-shadow, background-color;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.idm-btn-gold:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 2px 6px rgba(9, 35, 68, 0.16),
+    0 14px 30px -10px rgba(242, 183, 5, 0.55);
+}
+
+.idm-btn-gold:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* Luminous Pastel + Sun-Kissed Radial Mesh Auras preserving template DNA */
+.idm-aura-hero {
+  background:
+    radial-gradient(46% 58% at 16% 68%, rgba(207, 232, 218, 0.5) 0%, rgba(207, 232, 218, 0) 70%),
+    radial-gradient(48% 58% at 50% 60%, rgba(255, 232, 156, 0.42) 0%, rgba(255, 232, 156, 0) 72%),
+    radial-gradient(46% 58% at 84% 68%, rgba(211, 231, 242, 0.52) 0%, rgba(211, 231, 242, 0) 70%);
+}
+
+.idm-aura-growth {
+  background:
+    radial-gradient(45% 80% at 12% 85%, rgba(207, 232, 218, 0.62) 0%, rgba(207, 232, 218, 0) 70%),
+    radial-gradient(50% 80% at 52% 90%, rgba(255, 236, 179, 0.48) 0%, rgba(255, 236, 179, 0) 72%),
+    radial-gradient(48% 85% at 88% 82%, rgba(211, 231, 242, 0.62) 0%, rgba(211, 231, 242, 0) 72%),
+    #fbfbf9;
+}
+
+.idm-aura-peach-lavender {
+  background:
+    radial-gradient(75% 75% at 15% 12%, rgba(255, 236, 179, 0.56) 0%, rgba(255, 236, 179, 0) 70%),
+    radial-gradient(70% 75% at 88% 88%, rgba(211, 231, 242, 0.62) 0%, rgba(211, 231, 242, 0) 72%),
+    #faf9f6;
+}
+
+.idm-aura-audit {
+  background:
+    radial-gradient(65% 85% at 10% 18%, rgba(211, 231, 242, 0.72) 0%, rgba(211, 231, 242, 0) 70%),
+    radial-gradient(55% 75% at 46% 85%, rgba(207, 232, 218, 0.45) 0%, rgba(207, 232, 218, 0) 70%),
+    radial-gradient(65% 85% at 92% 85%, rgba(255, 236, 179, 0.64) 0%, rgba(255, 236, 179, 0) 72%),
+    #faf9f8;
+}
+
+/* Luminous editorial Hero studio backdrop transitioning seamlessly into clean white canvas */
+.idm-hero-backdrop {
+  background:
+    radial-gradient(38% 46% at 8% 24%, rgba(255, 246, 207, 0.52) 0%, rgba(255, 246, 207, 0) 75%),
+    radial-gradient(36% 48% at 92% 28%, rgba(211, 231, 242, 0.48) 0%, rgba(211, 231, 242, 0) 75%),
+    radial-gradient(40% 42% at 18% 82%, rgba(207, 232, 218, 0.36) 0%, rgba(207, 232, 218, 0) 72%),
+    radial-gradient(38% 42% at 82% 84%, rgba(249, 220, 196, 0.34) 0%, rgba(249, 220, 196, 0) 72%),
+    #ffffff;
+}
+
+/* Smooth horizontal marquee edge fade */
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+/* Studio video opening stage: edge-to-edge on landscape, uncropped feathered framing on portrait */
+.idm-intro-stage {
+  background: linear-gradient(to bottom, #e6e3de 0%, #e4e1dc 30%, #e0ddd8 72%, #dddad5 100%);
+}
+
+.idm-intro-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.14);
+}
+
+@media (max-aspect-ratio: 5/4) {
+  .idm-intro-video {
+    width: 152vw;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transform: none;
+    mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+  }
+}
