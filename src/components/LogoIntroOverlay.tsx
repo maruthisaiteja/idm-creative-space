@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { IDM_EASE } from '../data/motionTokens';
 
 const VIDEO_SRC = '/idm-logo-intro.mp4';
 const INTRO_PLAYBACK_SPEED = 3;
 const TARGET_DURATION_FALLBACK = 7.72;
+const INTRO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 interface LogoIntroOverlayProps {
   onComplete: () => void;
@@ -33,7 +33,6 @@ export function LogoIntroOverlay({ onComplete }: LogoIntroOverlayProps) {
     vid.playbackRate = INTRO_PLAYBACK_SPEED;
   }, []);
 
-  // Lock page scroll strictly while fullscreen intro overlay is active
   useEffect(() => {
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
@@ -46,7 +45,6 @@ export function LogoIntroOverlay({ onComplete }: LogoIntroOverlayProps) {
     };
   }, []);
 
-  // Keyboard Escape accessibility fallback without rendering any visible chrome
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -57,8 +55,6 @@ export function LogoIntroOverlay({ onComplete }: LogoIntroOverlayProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [finishIntro]);
 
-  // Attempt immediate unmuted 3x playback; if browser autoplay policy blocks sound before
-  // interaction, start muted so visuals never stall and unmute seamlessly on first gesture.
   useEffect(() => {
     const vid = videoRef.current;
     if (!vid) return;
@@ -111,7 +107,6 @@ export function LogoIntroOverlay({ onComplete }: LogoIntroOverlayProps) {
     };
   }, [applyIntroSpeed, finishIntro]);
 
-  // Monitor video timestamp at display refresh rate for crisp completion timing
   useEffect(() => {
     let rafId = 0;
     let exitScheduled = false;
@@ -150,7 +145,7 @@ export function LogoIntroOverlay({ onComplete }: LogoIntroOverlayProps) {
       exit={{
         opacity: 0,
         scale: prefersReducedMotion ? 1 : 1.02,
-        transition: { duration: 0.42, ease: IDM_EASE },
+        transition: { duration: 0.42, ease: INTRO_EASE },
       }}
       className="fixed inset-0 z-[100] idm-intro-stage flex items-center justify-center overflow-hidden select-none"
     >
