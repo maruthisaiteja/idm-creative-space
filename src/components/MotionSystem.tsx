@@ -47,8 +47,6 @@ export const SmoothScrollShell: React.FC<{
 
   useEffect(() => {
     if (!enabled) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
 
     const lenis = new Lenis({
       lerp: 0.095,

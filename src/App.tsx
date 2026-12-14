@@ -187,7 +187,7 @@ export default function App() {
   const routeKey = route.page === 'legal' ? `legal-${route.doc}` : route.page;
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <SmoothScrollShell enabled locked={showIntro}>
         <div className="min-h-screen flex flex-col bg-white text-[#092344] overflow-x-clip">
           <AnimatePresence>
