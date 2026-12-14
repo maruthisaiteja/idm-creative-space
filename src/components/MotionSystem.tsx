@@ -72,17 +72,21 @@ export const SmoothScrollShell: React.FC<{ children: React.ReactNode; enabled?: 
     gsap.ticker.add(updateTicker);
     gsap.ticker.lagSmoothing(0);
 
+    let lastWidth = window.innerWidth;
+    let resizeTimer = 0;
+
     const handleResize = () => {
       lenis.resize();
-      ScrollTrigger.refresh();
+      if (window.innerWidth !== lastWidth) {
+        lastWidth = window.innerWidth;
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          ScrollTrigger.refresh();
+        }, 150);
+      }
     };
 
-    const ro = new ResizeObserver(() => {
-      lenis.resize();
-      ScrollTrigger.refresh();
-    });
-    ro.observe(document.body);
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
     const refreshRaf = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
@@ -90,7 +94,7 @@ export const SmoothScrollShell: React.FC<{ children: React.ReactNode; enabled?: 
 
     return () => {
       cancelAnimationFrame(refreshRaf);
-      ro.disconnect();
+      window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', handleResize);
       lenis.off('scroll', ScrollTrigger.update);
       gsap.ticker.remove(updateTicker);
@@ -123,8 +127,9 @@ interface ChapterRailProps {
 
 const CHAPTERS = [
   { id: 'hero-stage', label: 'Studio' },
-  { id: 'about-band', label: 'Vision' },
+  { id: 'partner-stage', label: 'Architecture' },
   { id: 'services-stage', label: '16 Divisions' },
+  { id: 'storytelling-stage', label: 'Playbooks' },
   { id: 'industries-stage', label: 'Industries' },
   { id: 'process-stage', label: 'Process' },
   { id: 'plans-stage', label: 'Partner' },
@@ -146,10 +151,10 @@ export const ScrollChapterRail: React.FC<ChapterRailProps> = ({ activeSectionId,
             data-cursor-snap
             onClick={() => onJump(chapter.id)}
             aria-label={`Scroll to ${chapter.label}`}
-            className="group flex cursor-pointer items-center gap-2 py-0.5 focus-visible:outline-2"
+            className="group flex cursor-pointer items-center gap-2 py-1 focus-visible:outline-2"
           >
             <span
-              className={`text-[11px] font-medium transition-opacity duration-200 ${
+              className={`text-[12px] font-medium transition-opacity duration-200 ${
                 active
                   ? 'opacity-100 text-[#092344]'
                   : 'opacity-0 group-hover:opacity-100 text-[#526074]'
@@ -158,9 +163,9 @@ export const ScrollChapterRail: React.FC<ChapterRailProps> = ({ activeSectionId,
               {chapter.label}
             </span>
             <span
-              className={`block rounded-full transition-all duration-200 ${
+              className={`block rounded-full transition-[height,width,background-color] duration-200 ${
                 active
-                  ? 'h-5 w-1.5 bg-[#092344] shadow-[0_0_0_2px_rgba(255,210,30,0.45)]'
+                  ? 'h-5 w-1.5 bg-[#092344]'
                   : 'h-1.5 w-1.5 bg-[#092344]/25 group-hover:bg-[#092344]/60'
               }`}
             />

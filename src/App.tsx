@@ -4,7 +4,7 @@ import { Navbar, type AppRoute } from './components/Navbar';
 import { SignatureFooter } from './components/BriefAndFooter';
 import { SmoothScrollShell, ScrollChapterRail } from './components/MotionSystem';
 import { PrecisionCursor } from './components/PrecisionCursor';
-import { LogoIntroOverlay } from './components/LogoIntroOverlay';
+import { LogoIntroOverlay, INTRO_SESSION_KEY } from './components/LogoIntroOverlay';
 import { ScopeDrawer } from './components/ScopeDrawer';
 import { SERVICE_DIVISIONS, type EngagementModel, type ServiceDivision } from './data/catalogueData';
 import { HomePage } from './pages/HomePage';
@@ -68,11 +68,21 @@ function routeToHash(route: AppRoute): string {
   }
 }
 
+function shouldShowInitialIntro(): boolean {
+  if (parseHashToRoute().page !== 'home') return false;
+  if (typeof window === 'undefined') return true;
+  try {
+    return !window.sessionStorage.getItem(INTRO_SESSION_KEY);
+  } catch {
+    return true;
+  }
+}
+
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(() => parseHashToRoute());
-  const [showIntro, setShowIntro] = useState<boolean>(() => parseHashToRoute().page === 'home');
-  const [introCleared, setIntroCleared] = useState<boolean>(() => parseHashToRoute().page !== 'home');
-  const [activeNavKey, setActiveNavKey] = useState<string>('services');
+  const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowInitialIntro());
+  const [introCleared, setIntroCleared] = useState<boolean>(() => !shouldShowInitialIntro());
+  const [activeNavKey, setActiveNavKey] = useState<string>('about');
   const [activeChapterId, setActiveChapterId] = useState<string>('hero-stage');
   const [activeDivisionId, setActiveDivisionId] = useState<string>(SERVICE_DIVISIONS[0].id);
   const [drawerDivision, setDrawerDivision] = useState<ServiceDivision | null>(null);
@@ -81,10 +91,14 @@ export default function App() {
     'web-development',
     'ai-search',
   ]);
-  const [briefHorizon, setBriefHorizon] = useState<string>('Growth Retainer');
+  const [briefHorizon, setBriefHorizon] = useState<string>('Growth Studio');
 
   useEffect(() => {
-    const onHashChange = () => setRoute(parseHashToRoute());
+    const onHashChange = () => {
+      setRoute(parseHashToRoute());
+      window.__idmLenis?.scrollTo(0, { immediate: true });
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
@@ -107,12 +121,13 @@ export default function App() {
     if (route.page !== 'home') return;
     const targets: { id: string; navKey: string }[] = [
       { id: 'hero-stage', navKey: 'about' },
-      { id: 'about-band', navKey: 'about' },
+      { id: 'partner-stage', navKey: 'about' },
       { id: 'services-stage', navKey: 'services' },
+      { id: 'storytelling-stage', navKey: 'work' },
       { id: 'industries-stage', navKey: 'industries' },
       { id: 'process-stage', navKey: 'services' },
       { id: 'plans-stage', navKey: 'services' },
-      { id: 'brief-builder', navKey: 'services' },
+      { id: 'brief-builder', navKey: '' },
     ];
 
     const observer = new IntersectionObserver(
@@ -157,10 +172,9 @@ export default function App() {
           }
         }
       }, 80);
-    } else if (lenis) {
-      lenis.scrollTo(0, { immediate: true });
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lenis?.scrollTo(0, { immediate: true });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, []);
 
@@ -173,13 +187,7 @@ export default function App() {
   const handleApplyModel = useCallback(
     (model: EngagementModel) => {
       setSelectedBriefDivisions(model.recommendedDivisions);
-      setBriefHorizon(
-        model.id === 'foundation'
-          ? 'Brand Launch'
-          : model.id === 'growth'
-          ? 'Growth Retainer'
-          : 'Full-Stack Partner'
-      );
+      setBriefHorizon(model.name);
       handleNavigate({ page: 'home' }, 'brief-builder');
     },
     [handleNavigate]

@@ -1,33 +1,49 @@
 @import "tailwindcss";
 
 :root {
+  /* IDM Creative Space — Core Brand Palette */
   --idm-white: #ffffff;
+  --idm-paper: #f7f5ef;
   --idm-surface: #f7f8fa;
-  --idm-warm: #f7f5ef;
   --idm-navy: #092344;
   --idm-navy-deep: #04132b;
   --idm-navy-royal: #132c68;
-  --idm-muted: #526074;
-  --idm-subtle: #64748b;
+  --idm-slate: #526074;
+  --idm-muted: #5d6c80;
   --idm-gold: #ffd21e;
   --idm-gold-warm: #f2b705;
-  --idm-mint: #cfe8da;
-  --idm-peach: #f9dcc4;
-  --idm-sky: #d3e7f2;
-  --idm-sun-wash: #fff6cf;
   --idm-hairline: rgba(9, 35, 68, 0.09);
+  --idm-hairline-strong: rgba(9, 35, 68, 0.16);
+  --idm-hairline-dark: rgba(255, 255, 255, 0.12);
+
+  /* Typography Scale (Clean Ramp >= 12px for body & micro labels) */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 1.875rem;    /* 30px */
+  --text-4xl: 2.25rem;     /* 36px */
+  --text-5xl: 3rem;        /* 48px */
+
+  /* Easing Curves (OriginKit Deceleration + Snappy Response) */
+  --ease-idm: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-micro: cubic-bezier(0.3, 0.7, 0.3, 1);
+
+  /* Soft Architectural Elevation (No rainbow/neon glows) */
   --idm-shadow-card:
-    0 2px 6px rgba(9, 35, 68, 0.04),
-    0 20px 44px -22px rgba(9, 35, 68, 0.16);
-  --idm-shadow-tile:
-    0 22px 48px -18px rgba(9, 35, 68, 0.45),
-    0 6px 14px -4px rgba(9, 35, 68, 0.24);
+    0 1px 2px rgba(9, 35, 68, 0.04),
+    0 16px 36px -20px rgba(9, 35, 68, 0.12);
+  --idm-shadow-navy:
+    0 2px 6px rgba(4, 19, 43, 0.18),
+    0 24px 48px -20px rgba(9, 35, 68, 0.42);
 }
 
 @layer base {
   html {
     font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background-color: #ffffff;
+    background-color: var(--idm-white);
     color: var(--idm-navy);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -35,7 +51,7 @@
   }
 
   body {
-    background-color: #ffffff;
+    background-color: var(--idm-white);
     color: var(--idm-navy);
     overflow-x: hidden;
   }
@@ -75,21 +91,21 @@
   }
 
   ::-webkit-scrollbar {
-    width: 9px;
+    width: 8px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #ffffff;
+    background: var(--idm-white);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(9, 35, 68, 0.2);
+    background: rgba(9, 35, 68, 0.22);
     border-radius: 9999px;
-    border: 2px solid #ffffff;
+    border: 2px solid var(--idm-white);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(9, 35, 68, 0.42);
+    background: rgba(9, 35, 68, 0.46);
   }
 }
 
@@ -102,165 +118,215 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature 3D-beveled Deep Navy CTA */
-.idm-btn-primary {
-  background: linear-gradient(180deg, #132c68 0%, #092344 100%);
-  color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 12px 28px -10px rgba(9, 35, 68, 0.44);
-  transition-property: transform, box-shadow, background-color;
-  transition-duration: 180ms;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+/* ── ARCHITECTURAL BACKGROUNDS & SURFACES (No muddy blobs) ─────────────── */
+
+.idm-hero-backdrop {
+  background:
+    radial-gradient(64% 52% at 50% 24%, rgba(255, 210, 30, 0.14) 0%, rgba(255, 210, 30, 0) 72%),
+    linear-gradient(180deg, #fffdf6 0%, #ffffff 68%);
 }
 
-.idm-btn-primary:hover {
-  transform: translateY(-1.5px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 210, 30, 0.35),
-    0 16px 34px -10px rgba(9, 35, 68, 0.52);
+.idm-paper-surface {
+  background-color: var(--idm-paper);
 }
 
-.idm-btn-primary:active {
-  transform: translateY(0) scale(0.96);
-}
-
-.idm-btn-gold {
-  background: linear-gradient(180deg, #ffe055 0%, #ffd21e 100%);
-  color: #092344;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    0 10px 24px -10px rgba(242, 183, 5, 0.48);
-  transition-property: transform, box-shadow;
-  transition-duration: 180ms;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.idm-btn-gold:hover {
-  transform: translateY(-1.5px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 14px 30px -10px rgba(242, 183, 5, 0.58);
-}
-
-.idm-btn-gold:active {
-  transform: translateY(0) scale(0.96);
-}
-
-/* White frosted studio surface cards matching provided screenshot backdrop */
-.idm-light-card {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(9, 35, 68, 0.08);
+/* Single elevated card surface — crisp hairline, subtle neutral depth */
+.idm-card-surface {
+  background-color: var(--idm-white);
+  border: 1px solid var(--idm-hairline);
   box-shadow: var(--idm-shadow-card);
 }
 
-/* Digit-inspired Midnight Navy beveled glass tiles floating cleanly on pure white canvas */
-.idm-glass-tile {
-  background: linear-gradient(155deg, rgba(19, 44, 104, 0.96) 0%, rgba(9, 35, 68, 0.99) 100%);
-  border: 1px solid rgba(255, 210, 30, 0.25);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    var(--idm-shadow-tile);
-  color: #ffffff;
-}
-
-.idm-glass-tile-active {
-  background: linear-gradient(155deg, #173680 0%, #092344 100%);
-  border: 1px solid rgba(255, 210, 30, 0.72);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 210, 30, 0.48),
-    0 26px 56px -18px rgba(9, 35, 68, 0.56);
-  color: #ffffff;
-}
-
+/* Deep Navy Architectural Panel (Brand Hero Contrast) */
 .idm-navy-panel {
-  background: linear-gradient(160deg, #102a59 0%, #092344 62%, #04132b 100%);
-  border: 1px solid rgba(255, 210, 30, 0.26);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 210, 30, 0.36),
-    0 28px 60px -22px rgba(9, 35, 68, 0.48);
+  background: linear-gradient(164deg, #0e2854 0%, #092344 58%, #04132b 100%);
+  border: 1px solid rgba(255, 210, 30, 0.24);
+  box-shadow: var(--idm-shadow-navy);
   color: #ffffff;
 }
 
-/* Provided Pure White + Soft Sunlit Pastel Halo Backdrops (from live screenshot reference) */
-.idm-hero-backdrop,
-.idm-aura-hero {
-  background:
-    radial-gradient(38% 46% at 8% 24%, rgba(255, 246, 207, 0.58) 0%, rgba(255, 246, 207, 0) 75%),
-    radial-gradient(36% 48% at 92% 28%, rgba(211, 231, 242, 0.52) 0%, rgba(211, 231, 242, 0) 75%),
-    radial-gradient(40% 42% at 18% 82%, rgba(207, 232, 218, 0.38) 0%, rgba(207, 232, 218, 0) 72%),
-    radial-gradient(38% 42% at 82% 84%, rgba(249, 220, 196, 0.36) 0%, rgba(249, 220, 196, 0) 72%),
-    #ffffff;
+.idm-glass-tile {
+  background: linear-gradient(160deg, #132c68 0%, #092344 100%);
+  border: 1px solid rgba(255, 210, 30, 0.28);
+  box-shadow: var(--idm-shadow-navy);
+  color: #ffffff;
 }
 
-.idm-aura-growth {
-  background:
-    radial-gradient(45% 80% at 12% 85%, rgba(207, 232, 218, 0.55) 0%, rgba(207, 232, 218, 0) 70%),
-    radial-gradient(50% 80% at 52% 90%, rgba(255, 236, 179, 0.45) 0%, rgba(255, 236, 179, 0) 72%),
-    radial-gradient(48% 85% at 88% 82%, rgba(211, 231, 242, 0.56) 0%, rgba(211, 231, 242, 0) 72%),
-    #ffffff;
+/* ── INTERACTIVE CONTROLS (Explicit property transitions + Press scale) ──── */
+
+.idm-btn-primary {
+  background-color: #092344;
+  color: #ffffff;
+  border: 1px solid #092344;
+  box-shadow: 0 10px 24px -12px rgba(9, 35, 68, 0.44);
+  transition-property: transform, background-color, border-color, box-shadow;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-idm);
 }
 
-.idm-aura-peach-lavender {
-  background:
-    radial-gradient(70% 70% at 15% 15%, rgba(255, 236, 179, 0.48) 0%, rgba(255, 236, 179, 0) 70%),
-    radial-gradient(65% 70% at 88% 85%, rgba(211, 231, 242, 0.52) 0%, rgba(211, 231, 242, 0) 72%),
-    #ffffff;
+.idm-btn-primary:hover {
+  background-color: #132c68;
+  border-color: #132c68;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -12px rgba(9, 35, 68, 0.52);
 }
 
-.idm-aura-audit {
-  background:
-    radial-gradient(65% 85% at 10% 18%, rgba(211, 231, 242, 0.62) 0%, rgba(211, 231, 242, 0) 70%),
-    radial-gradient(55% 75% at 46% 85%, rgba(207, 232, 218, 0.42) 0%, rgba(207, 232, 218, 0) 70%),
-    radial-gradient(65% 85% at 92% 85%, rgba(255, 236, 179, 0.54) 0%, rgba(255, 236, 179, 0) 72%),
-    #ffffff;
+.idm-btn-primary:active {
+  transform: scale(0.96);
 }
 
-.idm-solar-halo {
-  background:
-    radial-gradient(closest-side, rgba(255, 210, 30, 0.26) 0%, rgba(211, 231, 242, 0.16) 56%, rgba(255, 255, 255, 0) 100%);
+.idm-btn-gold {
+  background-color: #ffd21e;
+  color: #092344;
+  border: 1px solid rgba(9, 35, 68, 0.14);
+  box-shadow: 0 8px 20px -10px rgba(242, 183, 5, 0.45);
+  transition-property: transform, background-color, box-shadow;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-idm);
 }
 
-/* Architectural outlined numerals for Process 1..4 */
+.idm-btn-gold:hover {
+  background-color: #ffe055;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px -10px rgba(242, 183, 5, 0.55);
+}
+
+.idm-btn-gold:active {
+  transform: scale(0.96);
+}
+
+.idm-btn-secondary {
+  background-color: var(--idm-white);
+  color: var(--idm-navy);
+  border: 1px solid var(--idm-hairline-strong);
+  transition-property: transform, background-color, border-color;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-idm);
+}
+
+.idm-btn-secondary:hover {
+  background-color: var(--idm-paper);
+  border-color: rgba(9, 35, 68, 0.3);
+}
+
+.idm-btn-secondary:active {
+  transform: scale(0.96);
+}
+
+/* Vengeance UI — CAD Corner Registration Brackets for Signature CTAs */
+.idm-corner-cta {
+  position: relative;
+}
+
+.idm-corner-cta::before,
+.idm-corner-cta::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  opacity: 0;
+  transition-property: opacity, transform;
+  transition-duration: 240ms;
+  transition-timing-function: var(--ease-idm);
+}
+
+.idm-corner-cta::before {
+  top: -4px;
+  left: -4px;
+  border-top: 1.5px solid #ffd21e;
+  border-left: 1.5px solid #ffd21e;
+  border-top-left-radius: 3px;
+  transform: translate(3px, 3px);
+}
+
+.idm-corner-cta::after {
+  bottom: -4px;
+  right: -4px;
+  border-bottom: 1.5px solid #ffd21e;
+  border-right: 1.5px solid #ffd21e;
+  border-bottom-right-radius: 3px;
+  transform: translate(-3px, -3px);
+}
+
+.idm-corner-cta:hover::before,
+.idm-corner-cta:hover::after,
+.idm-corner-cta:focus-visible::before,
+.idm-corner-cta:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+/* Vengeance UI — Spotlight Floating Navbar Beam */
+.idm-spotlight-nav {
+  --spotlight-x: 50%;
+  --spotlight-opacity: 0;
+  position: relative;
+}
+
+.idm-spotlight-nav::after {
+  content: "";
+  position: absolute;
+  inset: -1px 16px auto 16px;
+  height: 2px;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: var(--spotlight-opacity);
+  background: radial-gradient(
+    72px circle at var(--spotlight-x) 50%,
+    rgba(255, 210, 30, 0.92),
+    rgba(9, 35, 68, 0.35) 55%,
+    transparent 100%
+  );
+  transition-property: opacity;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-idm);
+}
+
+/* OriginKit Rolling Counter Alpha Mask */
+.idm-odometer-mask {
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+/* Crisp Architectural Step Numerals 01..04 (High contrast stroke on light paper) */
 .idm-step-numeral {
   font-family: "Bricolage Grotesque", sans-serif;
   font-variant-numeric: tabular-nums;
-  -webkit-text-stroke: 1.5px rgba(9, 35, 68, 0.2);
+  -webkit-text-stroke: 1.5px rgba(9, 35, 68, 0.38);
   color: transparent;
-  transition-property: color, -webkit-text-stroke-color, filter, transform;
-  transition-duration: 320ms;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-property: color, -webkit-text-stroke-color, transform;
+  transition-duration: 280ms;
+  transition-timing-function: var(--ease-idm);
 }
 
 .idm-step-numeral-active {
   -webkit-text-stroke: 1.5px #092344;
   color: #092344;
-  filter: drop-shadow(0 10px 22px rgba(255, 210, 30, 0.48));
 }
 
-/* Studio video opening stage from commit 7b40a4e */
+/* Studio video opening stage */
 .idm-intro-stage {
-  background: linear-gradient(to bottom, #e6e3de 0%, #e4e1dc 30%, #e0ddd8 72%, #dddad5 100%);
+  background: #e6e3de;
 }
 
 .idm-intro-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.14);
+  transform: scale(1.12);
 }
 
 @media (max-aspect-ratio: 5/4) {
   .idm-intro-video {
-    width: 152vw;
+    width: 150vw;
     max-width: none;
     height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     transform: none;
-    mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 80%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 80%, transparent 100%);
   }
 }
 

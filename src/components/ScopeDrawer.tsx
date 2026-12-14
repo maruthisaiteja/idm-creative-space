@@ -79,7 +79,7 @@ export const ScopeDrawer: React.FC<ScopeDrawerProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close division scope"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#092344]/14 bg-[#F7F5EF] text-[#092344] hover:bg-[#EFECE3] active:scale-[0.96]"
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#092344]/14 bg-[#F7F5EF] text-[#092344] transition-[background-color,transform] duration-150 hover:bg-[#EFECE3] active:scale-[0.96]"
                 >
                   <X size={17} strokeWidth={1.75} />
                 </button>
@@ -119,7 +119,7 @@ export const ScopeDrawer: React.FC<ScopeDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleBrief(division.id)}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-[13.5px] font-semibold active:scale-[0.96] ${
+                className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-[13.5px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] ${
                   isSelectedInBrief ? 'idm-btn-gold' : 'idm-btn-primary'
                 }`}
               >

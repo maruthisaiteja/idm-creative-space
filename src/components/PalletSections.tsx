@@ -3,14 +3,10 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  ChevronDown,
-  ChevronUp,
   Compass,
   Cpu,
   Film,
   Layers,
-  Play,
-  Sparkles,
 } from 'lucide-react';
 import {
   AnimatePresence,
@@ -19,11 +15,15 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react';
-import { DivisionIcon, RevealBlock } from './MotionSystem';
+import { DivisionIcon } from './MotionSystem';
 import { FlowVideo } from './FlowVideo';
-import { PILLARS, SERVICE_DIVISIONS, type PillarId } from '../data/catalogueData';
+import {
+  ArchitecturalKicker,
+  IDM_EASE,
+  TextRollLabel,
+} from './craft/CraftPrimitives';
+import { PILLARS, SERVICE_DIVISIONS } from '../data/catalogueData';
 import type { AppRoute } from './Navbar';
-import studioImg from '../assets/images/idm_strategist_studio.jpg';
 import skincareImg from '../assets/images/reel_halcyon_skin_1796011794776.jpg';
 import boutiqueImg from '../assets/images/reel_indian_boutique.jpg';
 import coffeeImg from '../assets/images/reel_bramble_coffee_1796011799288.jpg';
@@ -32,282 +32,7 @@ import ugcImg from '../assets/images/reel_vela_ugc_1796011799966.jpg';
 import fitnessImg from '../assets/images/reel_forma_fitness_1796011797679.jpg';
 
 /* ─────────────────────────────────────────────────────────────────────────── *
- * 1. EditorialSplitBand — Pallet Ross E-Commerce Split + studio-aperture.mp4
- * ─────────────────────────────────────────────────────────────────────────── */
-
-interface DeckSlide {
-  pillar: PillarId;
-  code: string;
-  label: string;
-  headline: string;
-  metric: string;
-  divisionId: string;
-  thumb: string;
-}
-
-const DECK_SLIDES: DeckSlide[] = [
-  {
-    pillar: 'strategy',
-    code: '01 · 14',
-    label: 'Strategy & Positioning',
-    headline: 'Category blueprints & revenue roadmaps',
-    metric: '16 Divisions',
-    divisionId: 'brand-strategy',
-    thumb: founderImg,
-  },
-  {
-    pillar: 'creative',
-    code: '02 · 03',
-    label: 'Commercial Film & Craft',
-    headline: 'Studio reels, packaging & campaign shoots',
-    metric: '4+ Languages',
-    divisionId: 'creative-production',
-    thumb: skincareImg,
-  },
-  {
-    pillar: 'marketing',
-    code: '04 · 06',
-    label: 'Search, AI & Paid Growth',
-    headline: 'Technical SEO, AEO/GEO & Meta funnels',
-    metric: 'Full-Funnel',
-    divisionId: 'ai-search',
-    thumb: coffeeImg,
-  },
-  {
-    pillar: 'technology',
-    code: '07 · 11',
-    label: 'Web, Storefronts & Automation',
-    headline: 'Custom platforms, WhatsApp API & CRM agents',
-    metric: '24/7 Flows',
-    divisionId: 'whatsapp-automation',
-    thumb: fitnessImg,
-  },
-];
-
-interface EditorialSplitBandProps {
-  onNavigate: (route: AppRoute, anchor?: string) => void;
-  onSelectDivision: (divisionId: string) => void;
-}
-
-/**
- * Pallet Ross-inspired asymmetric split band pairing editorial copy and a
- * vertical pillar stepper with a diagonal overlapping deck and studio aperture film.
- */
-export const EditorialSplitBand: React.FC<EditorialSplitBandProps> = ({
-  onNavigate,
-  onSelectDivision,
-}) => {
-  const [slideIdx, setSlideIdx] = useState(0);
-  const stageRef = useRef<HTMLElement | null>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: stageRef,
-    offset: ['start end', 'center center'],
-  });
-  const deckScale = useTransform(scrollYProgress, [0, 1], [0.95, 1]);
-  const deckY = useTransform(scrollYProgress, [0, 1], [24, 0]);
-
-  const current = DECK_SLIDES[slideIdx];
-  const cycleSlide = (dir: -1 | 1) => {
-    setSlideIdx((prev) => (prev + dir + DECK_SLIDES.length) % DECK_SLIDES.length);
-  };
-
-  return (
-    <section
-      ref={stageRef}
-      id="about-band"
-      className="relative py-20 md:py-24 px-5 md:px-10 bg-gradient-to-b from-[#FFFDF2]/75 via-white to-white"
-    >
-      <div className="mx-auto max-w-[1360px] grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-        {/* Left Editorial Lockup */}
-        <RevealBlock className="lg:col-span-5 space-y-6">
-          <div className="inline-flex items-center gap-2 font-mono-tabular text-[11.5px] uppercase tracking-[0.14em] text-[#526074]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FFD21E]" />
-            <span>Studio Architecture</span>
-          </div>
-
-          <h2
-            className="font-display font-semibold text-[#092344] tracking-[-0.032em] leading-[1.06]"
-            style={{ fontSize: 'clamp(1.9rem, 3.5vw, 3.15rem)' }}
-          >
-            Your complete growth partner.{' '}
-            <span className="font-editorial italic font-normal text-[#132C68]">
-              We Build. We Grow. We Scale.
-            </span>
-          </h2>
-
-          <p className="text-[15.5px] text-[#526074] leading-relaxed">
-            We unite brand strategy, commercial film, search &amp; AI discovery, custom storefronts, and business automation under one accountable team.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
-              type="button"
-              data-cursor-snap
-              onClick={() => onNavigate({ page: 'work' })}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full idm-btn-primary px-6 py-2.5 text-[13.5px] font-semibold"
-            >
-              <span>Explore showcase</span>
-              <ArrowUpRight size={14} />
-            </button>
-            <button
-              type="button"
-              data-cursor-snap
-              onClick={() => onNavigate({ page: 'about' })}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#092344]/12 bg-[#F4F5F7] px-5 py-2.5 text-[13.5px] font-semibold text-[#092344] hover:bg-[#EAECEF] transition-colors"
-            >
-              <span>About IDM</span>
-            </button>
-          </div>
-        </RevealBlock>
-
-        {/* Right Diagonal Fanned Deck + studio-aperture.mp4 Showcase */}
-        <div className="lg:col-span-7 relative">
-          <motion.div style={{ scale: deckScale, y: deckY }} className="relative">
-            {/* Floating Speech Bubbles echoing Pallet Ross @howard / @robin */}
-            <div className="hidden sm:flex pointer-events-none absolute -top-5 left-8 z-30">
-              <div className="relative -rotate-2 rounded-full bg-[#092344] px-3.5 py-1.5 text-[11.5px] font-medium text-white shadow-lg">
-                <span>@strategy · core</span>
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-1 right-4 h-2.5 w-2.5 rotate-45 bg-[#092344]"
-                />
-              </div>
-            </div>
-            <div className="hidden sm:flex pointer-events-none absolute top-4 right-14 z-30">
-              <div className="relative rotate-3 rounded-full bg-[#FFD21E] px-3.5 py-1.5 text-[11.5px] font-semibold text-[#092344] shadow-lg">
-                <span>@{current.pillar}</span>
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-1 left-4 h-2.5 w-2.5 rotate-45 bg-[#FFD21E]"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              {/* Primary Aperture Motion Card */}
-              <div className="relative flex-1 overflow-hidden rounded-[26px] idm-navy-panel p-2.5 sm:p-3">
-                <div className="relative overflow-hidden rounded-[18px] aspect-[16/10] w-full bg-[#eef2f5]">
-                  <FlowVideo
-                    src="/flows/studio-aperture.mp4"
-                    ariaLabel="Four integrated studio pillars monolith transformation sequence"
-                    className="h-full w-full"
-                  />
-
-                  {/* Subtle Bottom Overlay Strip synced to active DeckSlide */}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#04132B]/90 via-[#04132B]/40 to-transparent" />
-                </div>
-
-                <div className="px-2 sm:px-3 pt-3 pb-1 flex flex-wrap items-center justify-between gap-3">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={current.pillar}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <span className="font-mono-tabular text-[11px] text-[#FFD21E]">
-                        {current.code} · {current.label}
-                      </span>
-                      <p className="font-display text-sm sm:text-base font-medium text-white">
-                        {current.headline}
-                      </p>
-                    </motion.div>
-                  </AnimatePresence>
-
-                  <button
-                    type="button"
-                    data-cursor-snap
-                    onClick={() => onSelectDivision(current.divisionId)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full idm-btn-gold px-4 py-1.5 text-[12px] font-semibold"
-                  >
-                    <span>Open pillar</span>
-                    <ArrowUpRight size={13} />
-                  </button>
-                </div>
-              </div>
-
-              {/* Pallet Ross Vertical Stepper Arrows (^ / v) */}
-              <div className="hidden sm:flex flex-col items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  data-cursor-snap
-                  aria-label="Previous pillar slide"
-                  onClick={() => cycleSlide(-1)}
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#092344]/12 bg-white text-[#092344] shadow-xs hover:bg-[#092344] hover:text-white transition-colors"
-                >
-                  <ChevronUp size={15} />
-                </button>
-                <div className="flex flex-col gap-1.5 py-1">
-                  {DECK_SLIDES.map((s, idx) => (
-                    <button
-                      key={s.pillar}
-                      type="button"
-                      aria-label={`Show ${s.label}`}
-                      onClick={() => setSlideIdx(idx)}
-                      className={`h-2 w-2 cursor-pointer rounded-full transition-all ${
-                        idx === slideIdx ? 'bg-[#092344] scale-125' : 'bg-[#092344]/20'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  data-cursor-snap
-                  aria-label="Next pillar slide"
-                  onClick={() => cycleSlide(1)}
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#092344]/12 bg-white text-[#092344] shadow-xs hover:bg-[#092344] hover:text-white transition-colors"
-                >
-                  <ChevronDown size={15} />
-                </button>
-              </div>
-            </div>
-
-            {/* Overlapping Mini Pillar Selector Cards (bottom-right layered cascade) */}
-            <div className="mt-4 grid grid-cols-4 gap-2.5 sm:gap-3">
-              {DECK_SLIDES.map((slide, idx) => {
-                const selected = idx === slideIdx;
-                return (
-                  <button
-                    key={slide.pillar}
-                    type="button"
-                    data-cursor-snap
-                    onClick={() => setSlideIdx(idx)}
-                    className={`group flex cursor-pointer items-center gap-2.5 rounded-2xl border p-2 text-left transition-all ${
-                      selected
-                        ? 'border-[#092344] bg-[#092344] text-white shadow-md -translate-y-0.5'
-                        : 'border-[#092344]/10 bg-[#F7F8FA] text-[#092344] hover:bg-white'
-                    }`}
-                  >
-                    <img
-                      src={slide.thumb}
-                      alt={slide.label}
-                      className="h-9 w-9 shrink-0 rounded-xl object-cover"
-                    />
-                    <div className="min-w-0 hidden sm:block">
-                      <p
-                        className={`truncate font-mono-tabular text-[10px] ${
-                          selected ? 'text-[#FFD21E]' : 'text-[#64748B]'
-                        }`}
-                      >
-                        {PILLARS.find((p) => p.id === slide.pillar)?.label}
-                      </p>
-                      <p className="truncate text-[11.5px] font-semibold">{slide.metric}</p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-/* ─────────────────────────────────────────────────────────────────────────── *
- * 2. ScrubbedManifestoBand — Pallet Ross Progressively Sharpening Reveal
+ * 1. ScrubbedManifestoBand — Clean Typographic Contrast Scroll Scrub
  * ─────────────────────────────────────────────────────────────────────────── */
 
 const MANIFESTO_WORDS = [
@@ -330,27 +55,25 @@ const MANIFESTO_WORDS = [
   'automation',
   'into',
   'one',
-  'engine.',
+  'engine',
 ];
 
-interface ScrubbedWordProps {
+const ScrubbedWord: React.FC<{
   word: string;
   index: number;
   total: number;
   progress: MotionValue<number>;
-}
-
-const ScrubbedWord: React.FC<ScrubbedWordProps> = ({ word, index, total, progress }) => {
-  const start = (index / total) * 0.78;
-  const end = Math.min(1, start + 0.22);
-  const opacity = useTransform(progress, [start, end], [0.22, 1]);
+}> = ({ word, index, total, progress }) => {
+  const start = (index / total) * 0.72;
+  const end = Math.min(1, start + 0.24);
+  const opacity = useTransform(progress, [start, end], [0.24, 1]);
   const highlight =
     word === 'IDM' || word === 'strategy,' || word === 'craft,' || word === 'automation';
 
   return (
     <motion.span
       style={{ opacity }}
-      className={`inline-block mr-[0.28em] transition-colors ${
+      className={`inline-block mr-[0.26em] ${
         highlight ? 'font-editorial italic font-normal text-[#132C68]' : 'text-[#092344]'
       }`}
     >
@@ -359,61 +82,28 @@ const ScrubbedWord: React.FC<ScrubbedWordProps> = ({ word, index, total, progres
   );
 };
 
-/**
- * Scroll-scrubbed statement section modeled after Pallet Ross's progressive
- * text-focus reveal topped by a compact fanned card triad and speech tags.
- */
 export const ScrubbedManifestoBand: React.FC = () => {
   const containerRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start 0.86', 'center 0.45'],
+    offset: ['start 0.88', 'center 0.45'],
   });
-
-  const leftFanX = useTransform(scrollYProgress, [0, 1], [0, -56]);
-  const leftFanRot = useTransform(scrollYProgress, [0, 1], [-2, -11]);
-  const rightFanX = useTransform(scrollYProgress, [0, 1], [0, 56]);
-  const rightFanRot = useTransform(scrollYProgress, [0, 1], [2, 11]);
 
   return (
     <section
       ref={containerRef}
-      className="relative py-20 md:py-24 px-5 md:px-10 idm-hero-backdrop border-t border-[#092344]/8 overflow-hidden"
+      className="relative py-16 md:py-20 px-5 md:px-10 bg-white border-t border-[#092344]/8 overflow-hidden"
     >
-      <div className="mx-auto max-w-[1040px] text-center">
-        {/* Central Mini Fanned Triad with Floating Bubbles */}
-        <div className="relative mx-auto mb-10 flex h-[116px] w-[260px] items-center justify-center">
-          <div className="pointer-events-none absolute -left-8 top-1 z-30">
-            <span className="inline-block -rotate-3 rounded-full bg-[#132C68] px-3 py-1 text-[11px] font-medium text-white shadow-md">
-              @brand
-            </span>
-          </div>
-          <div className="pointer-events-none absolute -right-8 top-2 z-30">
-            <span className="inline-block rotate-3 rounded-full bg-[#FFD21E] px-3 py-1 text-[11px] font-semibold text-[#092344] shadow-md">
-              @systems
-            </span>
-          </div>
-
-          <motion.div
-            style={{ x: leftFanX, rotate: leftFanRot }}
-            className="absolute h-20 w-20 overflow-hidden rounded-2xl border-2 border-white bg-[#092344] shadow-lg"
-          >
-            <img src={boutiqueImg} alt="Packaging craft" className="h-full w-full object-cover" />
-          </motion.div>
-          <motion.div
-            style={{ x: rightFanX, rotate: rightFanRot }}
-            className="absolute h-20 w-20 overflow-hidden rounded-2xl border-2 border-white bg-[#092344] shadow-lg"
-          >
-            <img src={ugcImg} alt="Digital campaigns" className="h-full w-full object-cover" />
-          </motion.div>
-          <div className="relative z-10 h-22 w-22 overflow-hidden rounded-2xl border-2 border-[#FFD21E] bg-[#092344] shadow-xl">
-            <img src={studioImg} alt="IDM Studio lead" className="h-full w-full object-cover" />
-          </div>
-        </div>
+      <div className="mx-auto max-w-[1000px] text-center">
+        <ArchitecturalKicker
+          index="Unified Architecture"
+          label="One brief · End-to-end fulfillment"
+          className="mb-6"
+        />
 
         <p
-          className="font-display font-semibold tracking-[-0.028em] leading-[1.22]"
-          style={{ fontSize: 'clamp(1.55rem, 3.1vw, 2.55rem)' }}
+          className="font-display font-medium tracking-[-0.028em] leading-[1.24]"
+          style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.65rem)' }}
         >
           {MANIFESTO_WORDS.map((word, idx) => (
             <ScrubbedWord
@@ -426,18 +116,17 @@ export const ScrubbedManifestoBand: React.FC = () => {
           ))}
         </p>
 
-        {/* Three Tactile Studio Badges Underneath */}
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <span className="inline-flex items-center gap-2 rounded-2xl border border-[#092344]/10 bg-white px-4 py-2 text-[12.5px] font-medium text-[#092344] shadow-xs">
-            <Compass size={14} className="text-[#132C68]" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#092344]/10 bg-[#F7F5EF] px-4 py-2 text-[13px] font-medium text-[#092344]">
+            <Compass size={15} strokeWidth={1.65} className="text-[#132C68]" />
             <span>Positioning &amp; Naming</span>
           </span>
-          <span className="inline-flex items-center gap-2 rounded-2xl border border-[#092344]/10 bg-white px-4 py-2 text-[12.5px] font-medium text-[#092344] shadow-xs">
-            <Film size={14} className="text-[#F2B705]" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#092344]/10 bg-[#F7F5EF] px-4 py-2 text-[13px] font-medium text-[#092344]">
+            <Film size={15} strokeWidth={1.65} className="text-[#132C68]" />
             <span>Reels &amp; Commercial Film</span>
           </span>
-          <span className="inline-flex items-center gap-2 rounded-2xl border border-[#092344]/10 bg-white px-4 py-2 text-[12.5px] font-medium text-[#092344] shadow-xs">
-            <Cpu size={14} className="text-[#132C68]" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#092344]/10 bg-[#F7F5EF] px-4 py-2 text-[13px] font-medium text-[#092344]">
+            <Cpu size={15} strokeWidth={1.65} className="text-[#132C68]" />
             <span>WhatsApp &amp; AI Automation</span>
           </span>
         </div>
@@ -447,8 +136,57 @@ export const ScrubbedManifestoBand: React.FC = () => {
 };
 
 /* ─────────────────────────────────────────────────────────────────────────── *
- * 3. StorytellingAndDockBand — Split Story Cards + 4-Card Carousel + App Dock
+ * 2. StorytellingAndDockBand — Skiper UI HoverExpand Blades + ClipPath Carousel
  * ─────────────────────────────────────────────────────────────────────────── */
+
+interface StudioBlade {
+  code: string;
+  label: string;
+  shortTab: string;
+  title: string;
+  detail: string;
+  image: string;
+  divisionId: string;
+}
+
+const STUDIO_BLADES: StudioBlade[] = [
+  {
+    code: '01',
+    label: 'Strategy',
+    shortTab: 'Brand',
+    title: 'Brand Positioning & Identity',
+    detail: 'Messaging matrices, category systems & launch playbooks.',
+    image: founderImg,
+    divisionId: 'brand-strategy',
+  },
+  {
+    code: '02',
+    label: 'Creative',
+    shortTab: 'Film',
+    title: 'Studio Reels & Packaging Craft',
+    detail: 'Commercial film shoots in Telugu, Hindi, Tamil & English.',
+    image: skincareImg,
+    divisionId: 'creative-production',
+  },
+  {
+    code: '06',
+    label: 'Search · AEO',
+    shortTab: 'Search',
+    title: 'SEO & AI Search Visibility',
+    detail: 'Structured entity schema engineered for generative citations.',
+    image: boutiqueImg,
+    divisionId: 'ai-search',
+  },
+  {
+    code: '11',
+    label: 'Automation',
+    shortTab: 'Flows',
+    title: 'CRM & WhatsApp API Flows',
+    detail: 'Sub-90s automated lead qualification and booking bots.',
+    image: fitnessImg,
+    divisionId: 'crm-automation',
+  },
+];
 
 interface PlaybookCard {
   id: string;
@@ -464,7 +202,7 @@ const WORK_CAROUSEL_ITEMS: PlaybookCard[] = [
     id: 'skincare',
     title: 'D2C Skincare Reels',
     tag: '02 · Creative',
-    metric: '184K reach / mo',
+    metric: '184K reach/mo',
     image: skincareImg,
     divisionId: 'creative-production',
   },
@@ -487,16 +225,16 @@ const WORK_CAROUSEL_ITEMS: PlaybookCard[] = [
   {
     id: 'founder',
     title: 'Founder B2B Authority',
-    tag: '16 · Personal Brand',
-    metric: '32 qualified calls/qtr',
+    tag: '13 · Executive PR',
+    metric: '32 calls/qtr',
     image: founderImg,
-    divisionId: 'influencer-marketing',
+    divisionId: 'pr-reputation',
   },
   {
     id: 'fitness',
     title: 'WhatsApp Retention Loop',
-    tag: '10 · Automation',
-    metric: '< 90s response SLA',
+    tag: '10 · WhatsApp API',
+    metric: '< 90s response',
     image: fitnessImg,
     divisionId: 'whatsapp-automation',
   },
@@ -504,7 +242,7 @@ const WORK_CAROUSEL_ITEMS: PlaybookCard[] = [
     id: 'ugc',
     title: 'Creator & AEO Growth',
     tag: '06 · AI Search',
-    metric: 'Multi-engine visibility',
+    metric: 'Multi-engine',
     image: ugcImg,
     divisionId: 'ai-search',
   },
@@ -514,7 +252,7 @@ const DOCK_DIVISIONS = [
   SERVICE_DIVISIONS[0],
   SERVICE_DIVISIONS[1],
   SERVICE_DIVISIONS[2],
-  SERVICE_DIVISIONS[3], // Center highlighted
+  SERVICE_DIVISIONS[3],
   SERVICE_DIVISIONS[5],
   SERVICE_DIVISIONS[6],
   SERVICE_DIVISIONS[9],
@@ -525,14 +263,11 @@ interface StorytellingAndDockBandProps {
   onSelectDivision: (divisionId: string) => void;
 }
 
-/**
- * Pallet Ross dual storytelling cards, 4-card segmented work carousel,
- * and floating glassmorphic division quick-dock.
- */
 export const StorytellingAndDockBand: React.FC<StorytellingAndDockBandProps> = ({
   onNavigate,
   onSelectDivision,
 }) => {
+  const [activeBladeIdx, setActiveBladeIdx] = useState(1);
   const [carouselPage, setCarouselPage] = useState(0);
   const [hoveredDockIdx, setHoveredDockIdx] = useState<number | null>(null);
 
@@ -540,97 +275,122 @@ export const StorytellingAndDockBand: React.FC<StorytellingAndDockBandProps> = (
   const progressWidth = `${((carouselPage + 1) / 2) * 100}%`;
 
   return (
-    <section className="relative py-20 md:py-24 px-5 md:px-10 bg-white border-t border-[#092344]/8">
+    <section
+      id="storytelling-stage"
+      className="relative py-20 md:py-24 px-5 md:px-10 bg-white border-t border-[#092344]/8"
+    >
       <div className="mx-auto max-w-[1360px]">
-        {/* Header echoing "YOUR STORY TELLING · Every brand tells a story" */}
         <div className="text-center max-w-2xl mx-auto">
-          <span className="font-mono-tabular text-[11.5px] uppercase tracking-[0.14em] text-[#132C68]">
-            Studio Craft &amp; Storytelling
-          </span>
+          <ArchitecturalKicker index="Studio Craft" label="Storytelling & Playbooks" className="mb-3" />
           <h2
-            className="mt-2 font-display font-semibold text-[#092344] tracking-[-0.03em] leading-[1.06]"
+            className="font-display font-medium text-[#092344] tracking-[-0.03em] leading-[1.06]"
             style={{ fontSize: 'clamp(1.9rem, 3.6vw, 3.15rem)' }}
           >
             Every campaign tells{' '}
-            <span className="font-editorial italic font-normal">a measurable story.</span>
+            <span className="font-editorial italic font-normal">a measurable story</span>
           </h2>
         </div>
 
-        {/* Dual Split Storytelling Cards (Left light deck card · Right dark cinema anthology card) */}
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-          {/* Left Light Split Card with Fanned Micro Stack & @reels tag */}
-          <div className="lg:col-span-6 relative flex flex-col justify-between overflow-hidden rounded-[28px] border border-[#092344]/10 bg-[#F7F8FA] p-7 sm:p-8">
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                data-cursor-snap
-                onClick={() => onNavigate({ page: 'work' })}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#092344] shadow-xs hover:bg-[#FFD21E] transition-colors"
-              >
-                <Play size={11} fill="currentColor" />
-                <span>Studio reels</span>
-              </button>
-              <span className="relative rotate-3 rounded-full bg-[#132C68] px-3 py-1 text-[11px] font-medium text-white shadow-sm">
-                @production
+        {/* Dual Architectural Pair: Left = Skiper UI Expanding Blades | Right = Concentric Anthology Loop */}
+        <div className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left: Skiper UI HoverExpand_001 Vertical Capability Blades */}
+          <div className="lg:col-span-6 flex flex-col justify-between rounded-[28px] border border-[#092344]/10 bg-[#F7F5EF] p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <span className="font-mono-tabular text-[12px] font-medium text-[#092344]">
+                Four Core Disciplines
+              </span>
+              <span className="font-mono-tabular text-[12px] text-[#526074]">
+                Hover or tap to inspect
               </span>
             </div>
 
-            {/* Fanned 3-Card Showcase Fan */}
-            <div className="relative mx-auto my-8 flex h-[210px] w-full max-w-[360px] items-center justify-center">
-              <motion.div
-                whileHover={{ x: -16, rotate: -11 }}
-                transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-                className="absolute left-6 h-40 w-32 -rotate-8 overflow-hidden rounded-2xl border-2 border-white bg-[#092344] shadow-lg"
-              >
-                <img src={boutiqueImg} alt="Lookbook reel" className="h-full w-full object-cover" />
-              </motion.div>
-              <motion.div
-                whileHover={{ x: 16, rotate: 11 }}
-                transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-                className="absolute right-6 h-40 w-32 rotate-8 overflow-hidden rounded-2xl border-2 border-white bg-[#092344] shadow-lg"
-              >
-                <img src={coffeeImg} alt="Hospitality reel" className="h-full w-full object-cover" />
-              </motion.div>
-              <motion.div
-                whileHover={{ y: -8, scale: 1.04 }}
-                transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-                className="relative z-10 h-44 w-36 overflow-hidden rounded-2xl border-2 border-[#FFD21E] bg-[#092344] shadow-2xl"
-              >
-                <img
-                  src={skincareImg}
-                  alt="Flagship D2C production"
-                  className="h-full w-full object-cover"
-                />
-                <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[#092344]/88 px-2.5 py-0.5 font-mono-tabular text-[10px] text-[#FFD21E] backdrop-blur-sm">
-                  02 · Film &amp; Reels
-                </span>
-              </motion.div>
+            <div className="flex flex-col sm:flex-row gap-2 sm:h-[310px] w-full">
+              {STUDIO_BLADES.map((blade, idx) => {
+                const expanded = activeBladeIdx === idx;
+                return (
+                  <button
+                    key={blade.code}
+                    type="button"
+                    data-cursor-snap
+                    onMouseEnter={() => setActiveBladeIdx(idx)}
+                    onFocus={() => setActiveBladeIdx(idx)}
+                    onClick={() => onSelectDivision(blade.divisionId)}
+                    style={{ flexGrow: expanded ? 3.2 : 1 }}
+                    className={`group relative overflow-hidden rounded-[18px] bg-[#092344] text-left transition-[flex-grow,border-color,transform] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.985] cursor-pointer min-h-[84px] sm:min-h-0 ${
+                      expanded ? 'ring-2 ring-[#FFD21E]' : 'border border-[#092344]/15 opacity-92 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={blade.image}
+                      alt={blade.title}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div
+                      className={`absolute inset-0 transition-colors duration-300 ${
+                        expanded
+                          ? 'bg-gradient-to-t from-[#04132b]/92 via-[#092344]/40 to-transparent'
+                          : 'bg-[#092344]/68'
+                      }`}
+                    />
+
+                    <div className="relative z-10 flex h-full flex-col justify-between p-3.5 text-white">
+                      <span
+                        className={`font-mono-tabular text-[12px] font-medium ${
+                          expanded ? 'text-[#FFD21E]' : 'text-white/80'
+                        }`}
+                      >
+                        {blade.code}
+                      </span>
+
+                      <div>
+                        {expanded ? (
+                          <div>
+                            <p className="font-mono-tabular text-[11px] text-[#FFD21E]">
+                              {blade.label}
+                            </p>
+                            <p className="mt-1 font-display text-[17px] font-medium leading-tight text-white">
+                              {blade.title}
+                            </p>
+                            <p className="mt-1 text-[12.5px] text-white/80 leading-snug">
+                              {blade.detail}
+                            </p>
+                          </div>
+                        ) : (
+                          <p className="font-display text-[13px] font-medium leading-tight text-white/95">
+                            {blade.shortTab}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#092344]">
+                <h3 className="font-display text-xl font-semibold text-[#092344]">
                   Connect, Create, Convert
                 </h3>
-                <p className="mt-1.5 max-w-sm text-[14px] text-[#526074]">
-                  End-to-end scripting, studio lighting, regional hooks, and ad edits delivered monthly.
+                <p className="mt-1 text-[14px] text-[#526074]">
+                  Scripting, studio lighting, regional hooks, and CRM routing built as one pipeline.
                 </p>
               </div>
               <button
                 type="button"
                 data-cursor-snap
-                onClick={() => onSelectDivision('creative-production')}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#092344]/12 bg-white px-4 py-2 text-[13px] font-semibold text-[#092344] hover:bg-[#092344] hover:text-white transition-colors"
+                onClick={() => onSelectDivision(STUDIO_BLADES[activeBladeIdx].divisionId)}
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full idm-btn-secondary px-5 py-2.5 text-[13.5px] font-semibold"
               >
-                <span>See scope</span>
-                <ArrowUpRight size={13} />
+                <span>Open scope</span>
+                <ArrowUpRight size={14} strokeWidth={1.65} />
               </button>
             </div>
           </div>
 
-          {/* Right Live Motion Anthology Card (/flows/work-anthology.mp4) */}
-          <div className="lg:col-span-6 flex flex-col justify-between overflow-hidden rounded-[28px] idm-navy-panel p-4 sm:p-5">
-            <div className="overflow-hidden rounded-[20px] aspect-[16/10] w-full bg-[#06172E]">
+          {/* Right: Navy Film Card (Concentric 28px -> p-3 -> 16px) */}
+          <div className="lg:col-span-6 flex flex-col justify-between overflow-hidden rounded-[28px] idm-navy-panel p-3 sm:p-4">
+            <div className="overflow-hidden rounded-[16px] aspect-[16/10] w-full bg-[#04132b] border border-white/10">
               <FlowVideo
                 src="/flows/work-anthology.mp4"
                 ariaLabel="IDM commercial showcase anthology reel"
@@ -640,34 +400,34 @@ export const StorytellingAndDockBand: React.FC<StorytellingAndDockBandProps> = (
 
             <div className="p-3 sm:p-4 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h3 className="font-display text-xl sm:text-2xl font-semibold text-white">
+                <h3 className="font-display text-xl sm:text-2xl font-medium text-white">
                   Where Craft Meets Commerce
                 </h3>
-                <p className="mt-1.5 max-w-md text-[14px] text-white/75">
-                  Multi-sector creative production synced straight into paid media testing and conversion funnels.
+                <p className="mt-1.5 max-w-md text-[14px] text-white/75 leading-relaxed">
+                  Multi-sector creative production synced directly into paid testing and WhatsApp conversion funnels.
                 </p>
               </div>
               <button
                 type="button"
                 data-cursor-snap
                 onClick={() => onNavigate({ page: 'work' })}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full idm-btn-gold px-4 py-2 text-[13px] font-semibold"
+                className="idm-corner-cta inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full idm-btn-gold px-5 py-2.5 text-[13.5px] font-semibold"
               >
-                <span>Open portfolio</span>
-                <ArrowRight size={13} />
+                <TextRollLabel>Open portfolio</TextRollLabel>
+                <ArrowRight size={14} strokeWidth={1.75} />
               </button>
             </div>
           </div>
         </div>
 
-        {/* 4-Card Work & Playbook Carousel + Segmented Bar */}
+        {/* 4-Card Skiper UI ClipPath Shutter Carousel */}
         <div className="mt-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="font-mono-tabular text-[11.5px] uppercase tracking-[0.14em] text-[#132C68]">
+              <span className="font-mono-tabular text-[12px] text-[#526074]">
                 Work &amp; Sector Playbooks
               </span>
-              <h3 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-[#092344]">
+              <h3 className="mt-1 font-display text-2xl sm:text-3xl font-medium text-[#092344]">
                 Built for measurable traction
               </h3>
             </div>
@@ -679,9 +439,9 @@ export const StorytellingAndDockBand: React.FC<StorytellingAndDockBandProps> = (
                 aria-label="Previous playbook batch"
                 onClick={() => setCarouselPage(0)}
                 disabled={carouselPage === 0}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#092344]/12 bg-[#F4F5F7] text-[#092344] disabled:opacity-40 hover:bg-[#092344] hover:text-white transition-colors"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#092344]/14 bg-[#F7F5EF] text-[#092344] disabled:opacity-40 transition-[background-color,color,transform] duration-150 hover:bg-[#092344] hover:text-white active:scale-[0.95]"
               >
-                <ArrowLeft size={14} />
+                <ArrowLeft size={15} />
               </button>
               <button
                 type="button"
@@ -689,18 +449,18 @@ export const StorytellingAndDockBand: React.FC<StorytellingAndDockBandProps> = (
                 aria-label="Next playbook batch"
                 onClick={() => setCarouselPage(1)}
                 disabled={carouselPage === 1}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#092344]/12 bg-[#F4F5F7] text-[#092344] disabled:opacity-40 hover:bg-[#092344] hover:text-white transition-colors"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#092344]/14 bg-[#F7F5EF] text-[#092344] disabled:opacity-40 transition-[background-color,color,transform] duration-150 hover:bg-[#092344] hover:text-white active:scale-[0.95]"
               >
-                <ArrowRight size={14} />
+                <ArrowRight size={15} />
               </button>
               <button
                 type="button"
                 data-cursor-snap
                 onClick={() => onNavigate({ page: 'work' })}
-                className="ml-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full idm-btn-primary px-4 py-2 text-[12.5px] font-semibold"
+                className="ml-1 inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full idm-btn-primary px-5 py-2.5 text-[13px] font-medium"
               >
                 <span>View all</span>
-                <ArrowUpRight size={13} />
+                <ArrowUpRight size={14} />
               </button>
             </div>
           </div>
@@ -708,10 +468,10 @@ export const StorytellingAndDockBand: React.FC<StorytellingAndDockBandProps> = (
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={carouselPage}
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, clipPath: 'inset(6% 0 6% 0 round 16px)' }}
+              animate={{ opacity: 1, clipPath: 'inset(0% 0 0% 0 round 16px)' }}
+              exit={{ opacity: 0, clipPath: 'inset(6% 0 6% 0 round 16px)' }}
+              transition={{ duration: 0.34, ease: IDM_EASE }}
               className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
             >
               {visibleItems.map((item) => (
@@ -720,23 +480,23 @@ export const StorytellingAndDockBand: React.FC<StorytellingAndDockBandProps> = (
                   type="button"
                   data-cursor-snap
                   onClick={() => onSelectDivision(item.divisionId)}
-                  className="group cursor-pointer text-left"
+                  className="group cursor-pointer text-left active:scale-[0.985] transition-transform duration-150"
                 >
-                  <div className="relative aspect-square overflow-hidden rounded-[22px] border border-[#092344]/8 bg-[#092344]">
+                  <div className="relative aspect-square overflow-hidden rounded-[20px] border border-[#092344]/10 bg-[#092344]">
                     <img
                       src={item.image}
                       alt={item.title}
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105"
                     />
-                    <span className="absolute top-3 left-3 rounded-full bg-white/92 px-2.5 py-0.5 font-mono-tabular text-[10.5px] font-medium text-[#092344]">
+                    <span className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-0.5 font-mono-tabular text-[11px] font-medium text-[#092344]">
                       {item.tag}
                     </span>
                   </div>
                   <div className="mt-3 flex items-baseline justify-between gap-2 px-0.5">
-                    <span className="font-display text-[15px] font-semibold text-[#092344] group-hover:text-[#132C68]">
+                    <span className="font-display text-[15px] font-medium text-[#092344] group-hover:text-[#132C68]">
                       {item.title}
                     </span>
-                    <span className="font-mono-tabular text-[11.5px] text-[#526074]">
+                    <span className="font-mono-tabular text-[12px] text-[#526074] shrink-0">
                       {item.metric}
                     </span>
                   </div>
@@ -745,26 +505,24 @@ export const StorytellingAndDockBand: React.FC<StorytellingAndDockBandProps> = (
             </motion.div>
           </AnimatePresence>
 
-          {/* Segmented Progress Track */}
           <div className="mt-6 h-[3px] w-full max-w-md rounded-full bg-[#092344]/10 overflow-hidden">
             <motion.div
               animate={{ width: progressWidth }}
-              transition={{ type: 'spring', stiffness: 220, damping: 28 }}
-              className="h-full rounded-full bg-gradient-to-r from-[#092344] to-[#FFD21E]"
+              transition={{ duration: 0.36, ease: IDM_EASE }}
+              className="h-full rounded-full bg-[#092344]"
             />
           </div>
         </div>
 
-        {/* Pallet Ross Floating Glassmorphic App-Dock for Instant Division Jump */}
+        {/* OriginKit Magnetic Dock (Responsive on 390px mobile — zero right/left viewport clipping) */}
         <div className="mt-14 flex flex-col items-center">
           <div
             onMouseLeave={() => setHoveredDockIdx(null)}
-            className="inline-flex items-end gap-2 sm:gap-2.5 rounded-[22px] border border-[#092344]/10 bg-[#F7F8FA]/90 px-3.5 py-2.5 backdrop-blur-md shadow-[0_18px_40px_-18px_rgba(9,35,68,0.22)]"
+            className="inline-flex max-w-full flex-wrap justify-center sm:flex-nowrap items-end gap-2 sm:gap-2.5 rounded-[22px] border border-[#092344]/12 bg-[#F7F5EF] px-3 py-2.5"
           >
             {DOCK_DIVISIONS.map((div, idx) => {
-              const distance =
-                hoveredDockIdx === null ? 99 : Math.abs(hoveredDockIdx - idx);
-              const scale = distance === 0 ? 1.24 : distance === 1 ? 1.1 : 1;
+              const distance = hoveredDockIdx === null ? 99 : Math.abs(hoveredDockIdx - idx);
+              const scale = distance === 0 ? 1.18 : distance === 1 ? 1.07 : 1;
               const isCenterDefault = hoveredDockIdx === null && idx === 3;
 
               return (
@@ -776,19 +534,19 @@ export const StorytellingAndDockBand: React.FC<StorytellingAndDockBandProps> = (
                   onClick={() => onSelectDivision(div.id)}
                   aria-label={`Jump to ${div.title}`}
                   animate={{
-                    scale: isCenterDefault ? 1.12 : scale,
-                    y: distance === 0 || isCenterDefault ? -4 : 0,
+                    scale: isCenterDefault ? 1.08 : scale,
+                    y: distance === 0 || isCenterDefault ? -3 : 0,
                   }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-                  className={`relative flex h-11 w-11 sm:h-12 sm:w-12 cursor-pointer items-center justify-center rounded-2xl border transition-colors ${
+                  transition={{ duration: 0.24, ease: IDM_EASE }}
+                  className={`relative flex h-11 w-11 sm:h-12 sm:w-12 cursor-pointer items-center justify-center rounded-2xl border transition-[background-color,border-color] duration-150 ${
                     distance === 0 || isCenterDefault
-                      ? 'border-[#FFD21E] bg-[#092344] text-[#FFD21E] shadow-md'
+                      ? 'border-[#FFD21E] bg-[#092344] text-[#FFD21E]'
                       : 'border-[#092344]/10 bg-white text-[#092344] hover:border-[#092344]/30'
                   }`}
                 >
-                  <DivisionIcon icon={div.icon} size={18} strokeWidth={1.75} />
+                  <DivisionIcon icon={div.icon} size={18} strokeWidth={1.65} />
                   {hoveredDockIdx === idx && (
-                    <span className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-full bg-[#092344] px-2.5 py-1 text-[10.5px] font-medium text-white shadow-sm">
+                    <span className="pointer-events-none hidden sm:block absolute -top-9 whitespace-nowrap rounded-full bg-[#092344] px-2.5 py-1 text-[11px] font-medium text-white shadow-sm">
                       {div.shortTitle}
                     </span>
                   )}
@@ -796,7 +554,7 @@ export const StorytellingAndDockBand: React.FC<StorytellingAndDockBandProps> = (
               );
             })}
           </div>
-          <span className="mt-2.5 font-mono-tabular text-[11px] text-[#64748B]">
+          <span className="mt-2.5 font-mono-tabular text-[12px] text-[#5D6C80]">
             Quick-jump across signature IDM divisions
           </span>
         </div>
@@ -806,7 +564,7 @@ export const StorytellingAndDockBand: React.FC<StorytellingAndDockBandProps> = (
 };
 
 /* ─────────────────────────────────────────────────────────────────────────── *
- * 4. SunburstMarqueeBanner — Pallet Ross Yellow Ticker & Craft Token Drop
+ * 3. SunburstMarqueeBanner — Crisp Solid Brand Gold Ticker
  * ─────────────────────────────────────────────────────────────────────────── */
 
 const TICKER_ITEMS = [
@@ -832,32 +590,33 @@ interface SunburstMarqueeBannerProps {
   onSelectDivision: (divisionId: string) => void;
 }
 
-/**
- * Kinetic IDM Sunburst Gold marquee banner with inline studio thumbnails and
- * scroll-settled circular craft tokens modeled after Pallet Ross's yellow band.
- */
 export const SunburstMarqueeBanner: React.FC<SunburstMarqueeBannerProps> = ({
   onSelectDivision,
 }) => {
+  const [paused, setPaused] = useState(false);
+
   return (
     <section className="px-5 md:px-10 py-6 bg-white">
-      <div className="mx-auto max-w-[1360px] overflow-hidden rounded-[30px] bg-gradient-to-br from-[#FFE055] via-[#FFD21E] to-[#F2B705] text-[#092344] shadow-[0_24px_54px_-24px_rgba(242,183,5,0.55)]">
-        {/* Continuous Horizontal Ticker */}
+      <div
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        className="mx-auto max-w-[1360px] overflow-hidden rounded-[28px] bg-[#FFD21E] text-[#092344] border border-[#092344]/10"
+      >
         <div className="relative flex overflow-hidden pt-9 pb-6">
           <motion.div
-            animate={{ x: ['0%', '-50%'] }}
+            animate={paused ? undefined : { x: ['0%', '-50%'] }}
             transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
             className="flex shrink-0 items-center gap-6 whitespace-nowrap"
           >
             {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
               <div key={`${item.text}-${idx}`} className="flex items-center gap-5">
                 <span
-                  className="font-display font-semibold tracking-[-0.03em] text-[#092344]"
-                  style={{ fontSize: 'clamp(1.65rem, 3.2vw, 2.75rem)' }}
+                  className="font-display font-medium tracking-[-0.03em] text-[#092344]"
+                  style={{ fontSize: 'clamp(1.65rem, 3.1vw, 2.65rem)' }}
                 >
                   {item.text}
                 </span>
-                <span className="h-12 w-10 sm:h-14 sm:w-12 overflow-hidden rounded-xl border-2 border-[#092344]/20 shadow-sm shrink-0">
+                <span className="h-12 w-10 sm:h-14 sm:w-12 overflow-hidden rounded-xl border border-[#092344]/20 shrink-0">
                   <img src={item.thumb} alt="" className="h-full w-full object-cover" />
                 </span>
               </div>
@@ -865,40 +624,29 @@ export const SunburstMarqueeBanner: React.FC<SunburstMarqueeBannerProps> = ({
           </motion.div>
         </div>
 
-        {/* Settled Circular Capability Tokens Row */}
-        <div className="px-6 sm:px-10 pb-8 pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-[#092344]/10">
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div className="px-6 sm:px-10 pb-8 pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#092344]/12">
+          <div className="flex flex-wrap items-center gap-2.5">
             {CRAFT_TOKENS.map((tok, i) => {
               const targetDiv = SERVICE_DIVISIONS[i] ?? SERVICE_DIVISIONS[0];
               return (
-                <motion.button
+                <button
                   key={tok.label}
                   type="button"
                   data-cursor-snap
                   onClick={() => onSelectDivision(targetDiv.id)}
-                  initial={{ y: -18, opacity: 0 }}
-                  whileInView={{ y: 0, opacity: 1 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  whileHover={{ y: -5, scale: 1.08 }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 240,
-                    damping: 18,
-                    delay: i * 0.045,
-                  }}
                   title={targetDiv.title}
-                  className="flex h-11 w-11 sm:h-12 sm:w-12 cursor-pointer items-center justify-center rounded-full bg-white text-[#092344] shadow-[0_6px_14px_rgba(9,35,68,0.16)]"
+                  aria-label={targetDiv.title}
+                  className="flex h-11 w-11 sm:h-12 sm:w-12 cursor-pointer items-center justify-center rounded-full bg-white text-[#092344] border border-[#092344]/12 transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#092344] hover:text-[#FFD21E] active:scale-[0.95]"
                 >
-                  <DivisionIcon icon={tok.icon} size={18} strokeWidth={1.85} />
-                </motion.button>
+                  <DivisionIcon icon={tok.icon} size={18} strokeWidth={1.65} />
+                </button>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-2 text-[13px] font-semibold text-[#092344]">
-            <Layers size={15} />
+          <div className="flex items-center gap-2 text-[13.5px] font-medium text-[#092344]">
+            <Layers size={16} strokeWidth={1.65} />
             <span>16 Integrated Divisions · One Accountable Team</span>
-            <Sparkles size={14} />
           </div>
         </div>
       </div>

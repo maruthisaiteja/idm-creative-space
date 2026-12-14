@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { IdmLogoMark } from './IdmLogoMark';
+import { IDM_EASE, TextRollLabel } from './craft/CraftPrimitives';
 
 export type AppRoute =
   | { page: 'home' }
@@ -37,6 +38,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navPillRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -48,6 +50,20 @@ export const Navbar: React.FC<NavbarProps> = ({
   useEffect(() => {
     setMobileOpen(false);
   }, [route]);
+
+  const handleNavPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const el = navPillRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--spotlight-x', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--spotlight-opacity', '1');
+  };
+
+  const handleNavPointerLeave = () => {
+    const el = navPillRef.current;
+    if (!el) return;
+    el.style.setProperty('--spotlight-opacity', '0');
+  };
 
   const handleLinkClick = (item: (typeof NAV_ITEMS)[number]) => {
     if (route.page === 'home' && item.homeAnchor) {
@@ -75,10 +91,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 h-[72px] transition-colors duration-200 ${
+        className={`fixed top-0 left-0 right-0 z-50 h-[72px] transition-[background-color,border-color] duration-200 ${
           scrolled
-            ? 'bg-white/88 backdrop-blur-md border-b border-[#092344]/8'
-            : 'bg-white/60 backdrop-blur-sm'
+            ? 'bg-white/92 backdrop-blur-md border-b border-[#092344]/10'
+            : 'bg-white/65 backdrop-blur-sm'
         }`}
       >
         <div className="mx-auto flex h-full max-w-[1360px] items-center justify-between px-5 md:px-10">
@@ -87,73 +103,57 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => onNavigate({ page: 'home' })}
             data-cursor-snap
             aria-label="IDM Creative Space — Back to top"
-            initial={{ opacity: 0, y: -14, scale: 0.94 }}
-            animate={
-              introCleared
-                ? { opacity: 1, y: 0, scale: 1 }
-                : { opacity: 0, y: -14, scale: 0.94 }
-            }
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="cursor-pointer rounded-xl py-1 pr-2 active:scale-[0.96] transition-transform"
+            initial={{ opacity: 0, y: -12 }}
+            animate={introCleared ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.44, ease: IDM_EASE }}
+            className="cursor-pointer rounded-xl py-1 pr-2 active:scale-[0.96] transition-transform duration-150"
           >
             <IdmLogoMark variant="mark" size="sm" showSubtext />
           </motion.button>
 
-          {/* signature center frosted pill matching user's live reference screenshot */}
+          {/* Vengeance UI Spotlight Pill Navbar + OriginKit Active Pill */}
           <motion.nav
+            ref={navPillRef}
             aria-label="Primary navigation"
-            initial={{ opacity: 0, y: -16, scale: 0.96 }}
-            animate={
-              introCleared
-                ? { opacity: 1, y: 0, scale: 1 }
-                : { opacity: 0, y: -16, scale: 0.96 }
-            }
-            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden lg:flex items-center gap-1 rounded-full border border-[#092344]/8 bg-[#F7F5EF]/80 px-2.5 py-1.5 backdrop-blur-md"
+            onPointerMove={handleNavPointerMove}
+            onPointerLeave={handleNavPointerLeave}
+            initial={{ opacity: 0, y: -12 }}
+            animate={introCleared ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.44, delay: 0.06, ease: IDM_EASE }}
+            className="idm-spotlight-nav hidden lg:flex items-center gap-1 rounded-full border border-[#092344]/10 bg-[#F7F5EF]/88 px-2 py-1.5 backdrop-blur-md"
           >
-            {NAV_ITEMS.map((item, idx) => {
+            {NAV_ITEMS.map((item) => {
               const active = isNavItemActive(item);
               return (
-                <motion.button
+                <button
                   key={item.id}
                   type="button"
                   data-cursor-snap
                   onClick={() => handleLinkClick(item)}
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={introCleared ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
-                  transition={{
-                    duration: 0.42,
-                    delay: introCleared ? 0.14 + idx * 0.045 : 0,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className={`relative cursor-pointer rounded-full px-4 py-1.5 text-[14px] font-medium transition-colors duration-150 ${
+                  className={`relative cursor-pointer rounded-full px-4 py-1.5 text-[14px] font-medium transition-[color,transform] duration-150 active:scale-[0.96] ${
                     active ? 'text-[#092344]' : 'text-[#526074] hover:text-[#092344]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="navbar-pill-bg"
-                      transition={{ type: 'spring', duration: 0.36, bounce: 0 }}
-                      className="absolute inset-0 rounded-full bg-white shadow-[0_2px_8px_rgba(9,35,68,0.08)]"
+                      transition={{ duration: 0.28, ease: IDM_EASE }}
+                      className="absolute inset-0 rounded-full bg-white shadow-[0_1px_4px_rgba(9,35,68,0.08)]"
                     />
                   )}
                   <span className="relative z-10 inline-flex items-center gap-1.5">
-                    {item.label}
+                    <TextRollLabel>{item.label}</TextRollLabel>
                     {active && <span className="h-1.5 w-1.5 rounded-full bg-[#FFD21E]" />}
                   </span>
-                </motion.button>
+                </button>
               );
             })}
           </motion.nav>
 
           <motion.div
-            initial={{ opacity: 0, y: -14, scale: 0.95 }}
-            animate={
-              introCleared
-                ? { opacity: 1, y: 0, scale: 1 }
-                : { opacity: 0, y: -14, scale: 0.95 }
-            }
-            transition={{ duration: 0.52, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: -12 }}
+            animate={introCleared ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.44, delay: 0.12, ease: IDM_EASE }}
             className="flex items-center gap-3"
           >
             <button
@@ -166,9 +166,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onNavigate({ page: 'contact' });
                 }
               }}
-              className="hidden sm:inline-flex cursor-pointer items-center justify-center rounded-full idm-btn-primary px-5 py-2.5 text-[13.5px] font-semibold"
+              className="idm-corner-cta hidden sm:inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-full idm-btn-primary px-5 py-2 text-[14px] font-medium"
             >
-              Book discovery call
+              <TextRollLabel>Book discovery call</TextRollLabel>
             </button>
 
             <button
@@ -176,9 +176,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
-              className="inline-flex lg:hidden h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#092344]/14 bg-[#F7F5EF] text-[#092344] active:scale-[0.96] transition-transform"
+              className="inline-flex lg:hidden h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#092344]/16 bg-[#F7F5EF] text-[#092344] active:scale-[0.96] transition-transform duration-150"
             >
-              {mobileOpen ? <X size={18} strokeWidth={1.75} /> : <Menu size={18} strokeWidth={1.75} />}
+              {mobileOpen ? <X size={18} strokeWidth={1.65} /> : <Menu size={18} strokeWidth={1.65} />}
             </button>
           </motion.div>
         </div>
@@ -187,20 +187,20 @@ export const Navbar: React.FC<NavbarProps> = ({
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: IDM_EASE }}
             className="fixed inset-0 z-40 flex flex-col justify-between bg-[#092344] px-6 pt-24 pb-10 text-white lg:hidden"
           >
-            <nav aria-label="Mobile menu" className="flex flex-col gap-3">
+            <nav aria-label="Mobile menu" className="flex flex-col gap-1">
               <button
                 type="button"
                 onClick={() => {
                   setMobileOpen(false);
                   onNavigate({ page: 'home' });
                 }}
-                className="py-3 text-left font-display text-3xl font-medium text-white border-b border-white/12"
+                className="min-h-[48px] py-3 text-left font-display text-3xl font-medium text-white border-b border-white/12"
               >
                 Home
               </button>
@@ -212,7 +212,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileOpen(false);
                     handleLinkClick(item);
                   }}
-                  className="py-3 text-left font-display text-3xl font-medium text-white/90 border-b border-white/12"
+                  className="min-h-[48px] py-3 text-left font-display text-3xl font-medium text-white/90 border-b border-white/12"
                 >
                   {item.label}
                 </button>
@@ -223,9 +223,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileOpen(false);
                   onNavigate({ page: 'services' });
                 }}
-                className="py-3 text-left font-editorial italic text-2xl text-[#FFD21E]"
+                className="min-h-[48px] py-3 text-left font-display text-2xl font-medium text-[#FFD21E]"
               >
-                Explore all 16 divisions
+                All 16 divisions
               </button>
             </nav>
 
@@ -236,11 +236,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileOpen(false);
                   onNavigate({ page: 'contact' });
                 }}
-                className="w-full rounded-full idm-btn-gold py-3.5 text-center text-[15px] font-semibold"
+                className="w-full min-h-[48px] rounded-full idm-btn-gold py-3.5 text-center text-[15px] font-semibold"
               >
                 Book discovery call
               </button>
-              <p className="text-center text-xs text-white/65">
+              <p className="text-center text-xs text-white/68">
                 Beyond Marketing. Building Businesses.
               </p>
             </div>

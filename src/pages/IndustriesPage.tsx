@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { INDUSTRIES_SHOWCASE, SERVICE_DIVISIONS } from '../data/catalogueData';
 import { DivisionIcon } from '../components/MotionSystem';
+import { ArchitecturalKicker, RollingCounter } from '../components/craft/CraftPrimitives';
 import type { AppRoute } from '../components/Navbar';
 
 interface IndustriesPageProps {
@@ -14,15 +15,16 @@ export const IndustriesPage: React.FC<IndustriesPageProps> = ({
   onNavigate,
 }) => {
   return (
-    <div className="pt-28 pb-24 px-5 md:px-10 idm-aura-peach-lavender">
+    <div className="pt-28 pb-24 px-5 md:px-10 idm-paper-surface">
       <div className="mx-auto max-w-[1360px]">
         <div className="max-w-2xl pb-10 border-b border-[#092344]/10">
+          <ArchitecturalKicker index="Verticals" label="Sector Playbooks" className="mb-3" />
           <h1
-            className="font-display font-semibold text-[#092344] tracking-[-0.035em] leading-[1.04]"
+            className="font-display font-medium text-[#092344] tracking-[-0.035em] leading-[1.04]"
             style={{ fontSize: 'clamp(2.1rem, 4.5vw, 3.8rem)' }}
           >
             Tailored{' '}
-            <span className="font-editorial italic font-normal">division stacks by industry.</span>
+            <span className="font-editorial italic font-normal">division stacks by industry</span>
           </h1>
           <p className="mt-4 text-[16px] text-[#526074] leading-relaxed">
             Healthcare, retail, real estate, education, manufacturing, and hospitality demand bespoke acquisition loops—not generic templates.
@@ -38,14 +40,17 @@ export const IndustriesPage: React.FC<IndustriesPageProps> = ({
             return (
               <article
                 key={sector.id}
-                className="flex flex-col justify-between rounded-[24px] idm-light-card p-7"
+                className="flex flex-col justify-between rounded-[24px] idm-card-surface p-7"
               >
                 <div>
-                  <div className="flex items-center justify-between text-xs font-mono-tabular text-[#526074]">
+                  <div className="flex items-center justify-between text-[12px] font-mono-tabular text-[#526074]">
                     <span>{sector.blueprintTag}</span>
-                    <span className="font-semibold text-[#092344]">{sector.metricValue}</span>
+                    <RollingCounter
+                      value={sector.metricValue}
+                      className="font-semibold text-[14px] text-[#092344]"
+                    />
                   </div>
-                  <h2 className="mt-3 font-display text-2xl font-semibold text-[#092344]">
+                  <h2 className="mt-3 font-display text-2xl font-medium text-[#092344]">
                     {sector.sector}
                   </h2>
                   <p className="mt-2 text-[15px] text-[#092344]/90 font-medium">
@@ -72,9 +77,9 @@ export const IndustriesPage: React.FC<IndustriesPageProps> = ({
                     {divisions.map((div) => (
                       <span
                         key={div.id}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#092344] px-2.5 py-1 text-[11.5px] font-medium text-white"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#092344] px-2.5 py-1 text-[12px] font-medium text-white"
                       >
-                        <DivisionIcon icon={div.icon} size={12} className="text-[#FFD21E]" />
+                        <DivisionIcon icon={div.icon} size={12} strokeWidth={1.65} className="text-[#FFD21E]" />
                         <span>{div.code}</span>
                       </span>
                     ))}
@@ -82,11 +87,12 @@ export const IndustriesPage: React.FC<IndustriesPageProps> = ({
 
                   <button
                     type="button"
+                    data-cursor-snap
                     onClick={() => {
                       divisions.forEach((d) => onToggleBriefDivision(d.id));
                       onNavigate({ page: 'contact' });
                     }}
-                    className="inline-flex cursor-pointer items-center gap-1.5 text-[13.5px] font-semibold text-[#092344] hover:underline underline-offset-4 decoration-[#FFD21E]"
+                    className="inline-flex min-h-[44px] lg:min-h-[36px] cursor-pointer items-center gap-1.5 text-[13.5px] font-semibold text-[#092344] hover:underline underline-offset-4 decoration-[#FFD21E]"
                   >
                     <span>Configure this blueprint</span>
                     <ArrowRight size={14} />

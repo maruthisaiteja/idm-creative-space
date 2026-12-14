@@ -1,7 +1,6 @@
 import React from 'react';
 import { HeroGrowthStage } from '../components/HeroGrowthStage';
 import {
-  EditorialSplitBand,
   ScrubbedManifestoBand,
   StorytellingAndDockBand,
   SunburstMarqueeBanner,
@@ -52,12 +51,6 @@ export const HomePage: React.FC<HomePageProps> = ({
         onStartProject={() => onNavigate({ page: 'home' }, 'brief-builder')}
       />
 
-      {/* Previous Hero-follow band shifted downward directly below the GSAP Bento stage */}
-      <EditorialSplitBand
-        onNavigate={onNavigate}
-        onSelectDivision={handleSelectDivisionAndScroll}
-      />
-
       <ScrubbedManifestoBand />
 
       <CapabilitiesStage
@@ -79,7 +72,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         onOpenWorkPage={() => onNavigate({ page: 'work' })}
       />
 
-      <ProcessSteps />
+      <ProcessSteps onSelectDivision={handleSelectDivisionAndScroll} />
 
       <EngagementModels onConfigureModel={onApplyModel} />
 

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 interface FlowVideoProps {
   src: string;
+  poster?: string;
   ariaLabel?: string;
   priority?: boolean;
   active?: boolean;
@@ -11,16 +12,23 @@ interface FlowVideoProps {
   videoClassName?: string;
 }
 
+/** Resolve matching frame-0 WebP poster for `/flows/<name>.mp4` if none passed explicitly */
+function derivePosterPath(src: string, explicit?: string): string | undefined {
+  if (explicit) return explicit;
+  const match = src.match(/^\/flows\/([^/]+)\.mp4$/);
+  return match ? `/flows/posters/${match[1]}.webp` : undefined;
+}
+
 /**
- * Continuous-loop video player for Google Flow .mp4 assets.
- * Imperatively sets defaultMuted + muted in DOM and retries playback seamlessly
- * so clips never freeze on frame 0 after intro dismissal or scroll reveals.
+ * Viewport-gated MP4 loop player with automatic WebP frame-0 poster,
+ * metadata-only initial buffering, and zero background polling timers.
  */
 export const FlowVideo: React.FC<FlowVideoProps> = ({
   src,
+  poster,
   ariaLabel,
+  priority = false,
   active = true,
-  muted = true,
   loop = true,
   className = '',
   videoClassName = '',
@@ -28,6 +36,8 @@ export const FlowVideo: React.FC<FlowVideoProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+
+  const resolvedPoster = derivePosterPath(src, poster);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -44,9 +54,9 @@ export const FlowVideo: React.FC<FlowVideoProps> = ({
       return;
     }
 
-    let inView = true;
+    let inView = false;
 
-    const ensurePlaying = () => {
+    const tryPlay = () => {
       if (!active || !inView) return;
       vid.defaultMuted = true;
       vid.muted = true;
@@ -63,62 +73,47 @@ export const FlowVideo: React.FC<FlowVideoProps> = ({
         for (const entry of entries) {
           inView = entry.isIntersecting;
           if (entry.isIntersecting) {
-            ensurePlaying();
-          } else if (vid.readyState >= 3) {
+            tryPlay();
+          } else if (!vid.paused) {
             vid.pause();
           }
         }
       },
-      { rootMargin: '500px 0px' }
+      { rootMargin: priority ? '320px 0px' : '160px 0px', threshold: 0.01 }
     );
 
     observer.observe(el);
 
-    const onReady = () => ensurePlaying();
+    const onCanPlay = () => tryPlay();
     const onPlayState = () => setIsPlaying(!vid.paused);
 
-    vid.addEventListener('loadedmetadata', onReady);
-    vid.addEventListener('loadeddata', onReady);
-    vid.addEventListener('canplay', onReady);
+    vid.addEventListener('canplay', onCanPlay);
     vid.addEventListener('playing', onPlayState);
     vid.addEventListener('pause', onPlayState);
-    window.addEventListener('idm:intro-complete', onReady);
-
-    // Retry briefly if initial mount raced with intro overlay or headless buffering
-    const retryTimer = window.setInterval(() => {
-      if (vid.paused && inView && active) {
-        ensurePlaying();
-      } else if (!vid.paused) {
-        window.clearInterval(retryTimer);
-      }
-    }, 350);
-
-    ensurePlaying();
+    window.addEventListener('idm:intro-complete', onCanPlay);
 
     return () => {
       observer.disconnect();
-      window.clearInterval(retryTimer);
-      vid.removeEventListener('loadedmetadata', onReady);
-      vid.removeEventListener('loadeddata', onReady);
-      vid.removeEventListener('canplay', onReady);
+      vid.removeEventListener('canplay', onCanPlay);
       vid.removeEventListener('playing', onPlayState);
       vid.removeEventListener('pause', onPlayState);
-      window.removeEventListener('idm:intro-complete', onReady);
+      window.removeEventListener('idm:intro-complete', onCanPlay);
     };
-  }, [src, muted, loop, active]);
+  }, [src, loop, active, priority]);
 
   return (
     <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
       <video
         ref={videoRef}
         src={src}
+        poster={resolvedPoster}
         aria-label={ariaLabel}
-        data-state={isPlaying ? 'playing' : 'loading'}
+        data-state={isPlaying ? 'playing' : 'ready'}
         muted
         loop={loop}
         playsInline
-        autoPlay={active}
-        preload="auto"
+        autoPlay={active && priority}
+        preload={priority ? 'auto' : 'metadata'}
         className={`h-full w-full object-cover ${videoClassName}`}
       />
     </div>
