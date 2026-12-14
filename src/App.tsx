@@ -4,7 +4,7 @@ import { Navbar, type AppRoute } from './components/Navbar';
 import { SignatureFooter } from './components/BriefAndFooter';
 import { SmoothScrollShell, ScrollChapterRail } from './components/MotionSystem';
 import { PrecisionCursor } from './components/PrecisionCursor';
-import { LogoIntroOverlay, INTRO_SESSION_KEY } from './components/LogoIntroOverlay';
+import { LogoIntroOverlay } from './components/LogoIntroOverlay';
 import { ScopeDrawer } from './components/ScopeDrawer';
 import { SERVICE_DIVISIONS, type EngagementModel, type ServiceDivision } from './data/catalogueData';
 import { HomePage } from './pages/HomePage';
@@ -69,13 +69,8 @@ function routeToHash(route: AppRoute): string {
 }
 
 function shouldShowInitialIntro(): boolean {
-  if (parseHashToRoute().page !== 'home') return false;
-  if (typeof window === 'undefined') return true;
-  try {
-    return !window.sessionStorage.getItem(INTRO_SESSION_KEY);
-  } catch {
-    return true;
-  }
+  if (typeof window === 'undefined') return false;
+  return parseHashToRoute().page === 'home';
 }
 
 export default function App() {
@@ -105,17 +100,13 @@ export default function App() {
 
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
+    setIntroCleared(true);
     window.setTimeout(() => {
       window.dispatchEvent(new CustomEvent('idm:intro-complete'));
+      window.__idmLenis?.start();
       window.__idmLenis?.resize();
-    }, 60);
+    }, 40);
   }, []);
-
-  useEffect(() => {
-    if (showIntro || introCleared) return;
-    const fallbackTimer = window.setTimeout(() => setIntroCleared(true), 480);
-    return () => window.clearTimeout(fallbackTimer);
-  }, [showIntro, introCleared]);
 
   useEffect(() => {
     if (route.page !== 'home') return;
@@ -197,9 +188,9 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SmoothScrollShell enabled={!showIntro}>
+      <SmoothScrollShell enabled locked={showIntro}>
         <div className="min-h-screen flex flex-col bg-white text-[#092344] overflow-x-clip">
-          <AnimatePresence onExitComplete={() => setIntroCleared(true)}>
+          <AnimatePresence>
             {showIntro && <LogoIntroOverlay onComplete={handleIntroComplete} />}
           </AnimatePresence>
 

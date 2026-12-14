@@ -56,6 +56,11 @@
     overflow-x: hidden;
   }
 
+  ::selection {
+    background-color: rgba(255, 210, 30, 0.38);
+    color: #092344;
+  }
+
   html.lenis,
   html.lenis body {
     height: auto;

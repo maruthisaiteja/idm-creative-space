@@ -29,7 +29,6 @@ interface HeroArcCard {
   rotate: number;
   baseScale: number;
   zIndex: number;
-  targetBentoCol: 0 | 1 | 2 | 3;
 }
 
 const HERO_ARC_CARDS: HeroArcCard[] = [
@@ -40,10 +39,9 @@ const HERO_ARC_CARDS: HeroArcCard[] = [
     poster: '/flows/posters/work-anthology.webp',
     videoSrc: '/flows/work-anthology.mp4',
     arcFactor: -1.0,
-    rotate: -9.5,
+    rotate: -9,
     baseScale: 0.92,
     zIndex: 10,
-    targetBentoCol: 0,
   },
   {
     divisionId: 'creative-production',
@@ -51,11 +49,10 @@ const HERO_ARC_CARDS: HeroArcCard[] = [
     title: 'Commercial Film',
     poster: '/flows/posters/ind-healthcare.webp',
     videoSrc: '/flows/ind-healthcare.mp4',
-    arcFactor: -0.67,
-    rotate: -6,
+    arcFactor: -0.66,
+    rotate: -5.5,
     baseScale: 0.96,
     zIndex: 14,
-    targetBentoCol: 1,
   },
   {
     divisionId: 'graphic-design',
@@ -63,11 +60,10 @@ const HERO_ARC_CARDS: HeroArcCard[] = [
     title: 'Identity & Craft',
     poster: '/flows/posters/ind-d2c.webp',
     videoSrc: '/flows/ind-d2c.mp4',
-    arcFactor: -0.34,
+    arcFactor: -0.33,
     rotate: -2.5,
     baseScale: 1.0,
     zIndex: 18,
-    targetBentoCol: 1,
   },
   {
     divisionId: 'creative-production',
@@ -79,7 +75,6 @@ const HERO_ARC_CARDS: HeroArcCard[] = [
     rotate: 0,
     baseScale: 1.06,
     zIndex: 24,
-    targetBentoCol: 2,
   },
   {
     divisionId: 'digital-marketing',
@@ -87,11 +82,10 @@ const HERO_ARC_CARDS: HeroArcCard[] = [
     title: 'Performance Ads',
     poster: '/flows/posters/ind-realestate.webp',
     videoSrc: '/flows/ind-realestate.mp4',
-    arcFactor: 0.34,
+    arcFactor: 0.33,
     rotate: 2.5,
     baseScale: 1.0,
     zIndex: 18,
-    targetBentoCol: 2,
   },
   {
     divisionId: 'ai-search',
@@ -99,11 +93,10 @@ const HERO_ARC_CARDS: HeroArcCard[] = [
     title: 'AEO & Search',
     poster: '/flows/posters/ind-enterprise.webp',
     videoSrc: '/flows/ind-enterprise.mp4',
-    arcFactor: 0.67,
-    rotate: 6,
+    arcFactor: 0.66,
+    rotate: 5.5,
     baseScale: 0.96,
     zIndex: 14,
-    targetBentoCol: 3,
   },
   {
     divisionId: 'crm-automation',
@@ -112,24 +105,14 @@ const HERO_ARC_CARDS: HeroArcCard[] = [
     poster: '/flows/posters/studio-aperture.webp',
     videoSrc: '/flows/studio-aperture.mp4',
     arcFactor: 1.0,
-    rotate: 9.5,
+    rotate: 9,
     baseScale: 0.92,
     zIndex: 10,
-    targetBentoCol: 3,
   },
 ];
 
-function getHeroMetrics() {
-  const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
-  const fanHalfSpan = Math.min(556, Math.max(395, w * 0.375));
-  const bentoHalfSpan = Math.min(460, Math.max(320, w * 0.35));
-  const bentoCols = [
-    -bentoHalfSpan,
-    -bentoHalfSpan * 0.34,
-    bentoHalfSpan * 0.34,
-    bentoHalfSpan,
-  ];
-  return { fanHalfSpan, bentoCols };
+function computeFanHalfSpan(containerWidth: number) {
+  return Math.min(540, Math.max(380, containerWidth * 0.4));
 }
 
 interface PartnerBentoItem {
@@ -183,7 +166,6 @@ const PARTNER_BENTO: PartnerBentoItem[] = [
   },
 ];
 
-/** Concise real-product miniature inside each Section 2 Bento card (no empty dead space, all type >= 11px). */
 const BentoPreviewVisual: React.FC<{ pillar: PillarId }> = ({ pillar }) => {
   if (pillar === 'strategy') {
     return (
@@ -213,11 +195,11 @@ const BentoPreviewVisual: React.FC<{ pillar: PillarId }> = ({ pillar }) => {
 
   if (pillar === 'creative') {
     return (
-      <div className="relative h-32 w-full overflow-hidden rounded-[12px] border border-[#092344]/10 bg-[#092344]">
+      <div className="relative h-32 w-full overflow-hidden rounded-[12px] outline outline-1 -outline-offset-1 outline-black/10 bg-[#092344]">
         <img
           src={studioImg}
           alt="IDM commercial studio set"
-          className="h-full w-full object-cover opacity-92"
+          className="h-full w-full object-cover opacity-95"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#092344]/72 via-transparent to-transparent" />
         <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-0.5 font-mono-tabular text-[11px] font-medium text-[#092344]">
@@ -297,25 +279,23 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [reelOpen, setReelOpen] = useState(false);
 
-  const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const heroLayerRef = useRef<HTMLDivElement | null>(null);
-  const partnerLayerRef = useRef<HTMLDivElement | null>(null);
-  const partnerHeaderRef = useRef<HTMLDivElement | null>(null);
-  const partnerTaglineRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+  const arcStageRef = useRef<HTMLDivElement | null>(null);
+  const partnerSectionRef = useRef<HTMLElement | null>(null);
 
   const cardSlotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardFanRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const cardFloatRefs = useRef<(HTMLDivElement | null)[]>([]);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const bentoRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const modalVideoRef = useRef<HTMLVideoElement | null>(null);
-  const introTlRef = useRef<gsap.core.Timeline | null>(null);
+  const introPlayedRef = useRef(false);
 
   const ready = !introVisible;
-  const isStageVisibleRef = useRef(true);
+  const isHeroInViewRef = useRef(true);
 
   const playCardVideos = () => {
-    isStageVisibleRef.current = true;
+    isHeroInViewRef.current = true;
     videoRefs.current.forEach((vid) => {
       if (!vid) return;
       vid.defaultMuted = true;
@@ -333,7 +313,7 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
   };
 
   const pauseCardVideos = () => {
-    isStageVisibleRef.current = false;
+    isHeroInViewRef.current = false;
     videoRefs.current.forEach((vid) => {
       if (!vid) return;
       if (!vid.paused) vid.pause();
@@ -359,28 +339,26 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
   }, [reelOpen]);
 
   useEffect(() => {
-    if (ready && isStageVisibleRef.current) {
+    if (ready && isHeroInViewRef.current) {
       playCardVideos();
     }
   }, [ready]);
 
   useEffect(() => {
-    const heroEl = heroLayerRef.current;
+    const heroEl = heroSectionRef.current;
     if (!heroEl) return;
 
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-        const desktopPinned = window.matchMedia('(min-width: 1024px)').matches;
-        if (desktopPinned) return;
         if (entry.isIntersecting) {
           if (ready) playCardVideos();
         } else {
           pauseCardVideos();
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.04 }
     );
 
     io.observe(heroEl);
@@ -389,20 +367,29 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
 
   useGSAP(
     () => {
-      const wrapper = wrapperRef.current;
-      const heroLayer = heroLayerRef.current;
-      const partnerLayer = partnerLayerRef.current;
-      if (!wrapper || !heroLayer || !partnerLayer) return;
+      const root = rootRef.current;
+      const heroEl = heroSectionRef.current;
+      const arcStage = arcStageRef.current;
+      const partnerEl = partnerSectionRef.current;
+      if (!root || !heroEl || !partnerEl) return;
 
       const slots = cardSlotRefs.current.filter((el): el is HTMLDivElement => Boolean(el));
       const fans = cardFanRefs.current.filter((el): el is HTMLDivElement => Boolean(el));
       const bentoCards = bentoRefs.current.filter((el): el is HTMLButtonElement => Boolean(el));
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const { fanHalfSpan, bentoCols } = getHeroMetrics();
-      const getArcXY = (card: HeroArcCard) => ({
-        x: card.arcFactor * fanHalfSpan,
-        y: card.arcFactor * card.arcFactor * 26 - 8,
-      });
+      const stageWidth = arcStage?.clientWidth || window.innerWidth;
+      const halfSpan = computeFanHalfSpan(stageWidth);
+
+      const getArcPose = (i: number) => {
+        const card = HERO_ARC_CARDS[i];
+        return {
+          x: card.arcFactor * halfSpan,
+          y: card.arcFactor * card.arcFactor * 24 - 6,
+          rotation: card.rotate,
+          scale: card.baseScale,
+        };
+      };
 
       gsap.set(slots, {
         xPercent: -50,
@@ -411,218 +398,118 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
         y: 0,
         rotation: 0,
         scale: 1,
-        autoAlpha: 1,
+        opacity: 1,
       });
 
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      // 1. AnimMasterLib Masked-Up Editorial Entrance + Smooth Crescent Fan
-      if (!ready) {
-        gsap.set(['.hero-line-1', '.hero-line-2', '.hero-footer-stagger'], {
-          opacity: 0,
-          yPercent: 100,
-        });
-        gsap.set(fans, {
-          opacity: 0,
-          x: 0,
-          y: 120,
-          rotation: 0,
-          scale: 0.78,
-        });
-      } else if (reduced) {
-        gsap.set(['.hero-line-1', '.hero-line-2', '.hero-footer-stagger'], {
-          opacity: 1,
-          yPercent: 0,
-          y: 0,
-        });
-        gsap.set(fans, {
-          opacity: 1,
-          x: (i: number) => getArcXY(HERO_ARC_CARDS[i]).x,
-          y: (i: number) => getArcXY(HERO_ARC_CARDS[i]).y,
-          rotation: (i: number) => HERO_ARC_CARDS[i].rotate,
-          scale: (i: number) => HERO_ARC_CARDS[i].baseScale,
+      // 1. Clean Conflict-Free Opening Fan Choreography (Runs once on ready)
+      if (!ready && !reduced) {
+        gsap.set(['.hero-line-1', '.hero-line-2'], { opacity: 0, yPercent: 100 });
+        gsap.set('.hero-footer-stagger', { opacity: 0, y: 16 });
+        gsap.set(fans, { opacity: 0, x: 0, y: 36, rotation: 0, scale: 0.84 });
+      } else if (reduced || introPlayedRef.current) {
+        gsap.set(['.hero-line-1', '.hero-line-2'], { opacity: 1, yPercent: 0 });
+        gsap.set('.hero-footer-stagger', { opacity: 1, y: 0 });
+        fans.forEach((fan, i) => {
+          const pose = getArcPose(i);
+          gsap.set(fan, {
+            opacity: 1,
+            x: pose.x,
+            y: pose.y,
+            rotation: pose.rotation,
+            scale: pose.scale,
+          });
         });
       } else {
+        introPlayedRef.current = true;
         gsap.set(['.hero-line-1', '.hero-line-2'], { opacity: 0, yPercent: 100 });
-        gsap.set('.hero-footer-stagger', { opacity: 0, y: 18 });
-        gsap.set(fans, {
-          opacity: 0,
-          x: 0,
-          y: 110,
-          rotation: 0,
-          scale: 0.78,
-        });
+        gsap.set('.hero-footer-stagger', { opacity: 0, y: 16 });
+        gsap.set(fans, { opacity: 0, x: 0, y: 36, rotation: 0, scale: 0.84 });
 
-        const introTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        introTlRef.current = introTl;
+        const openingTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-        introTl.to('.hero-line-1', { opacity: 1, yPercent: 0, duration: 0.62 }, 0.04);
-        introTl.to('.hero-line-2', { opacity: 1, yPercent: 0, duration: 0.66 }, 0.14);
+        openingTl.to('.hero-line-1', { opacity: 1, yPercent: 0, duration: 0.62 }, 0.02);
+        openingTl.to('.hero-line-2', { opacity: 1, yPercent: 0, duration: 0.66 }, 0.11);
 
-        introTl.to(
+        // Single unbroken card fan reveal — no colliding y/scale tweens
+        openingTl.to(
           fans,
           {
             opacity: 1,
-            y: -6,
-            scale: 0.92,
-            stagger: { amount: 0.22, from: 'center' },
-            duration: 0.56,
+            x: (i: number) => getArcPose(i).x,
+            y: (i: number) => getArcPose(i).y,
+            rotation: (i: number) => getArcPose(i).rotation,
+            scale: (i: number) => getArcPose(i).scale,
+            stagger: { each: 0.045, from: 'center' },
+            duration: 0.78,
             ease: 'power3.out',
           },
-          0.16
-        );
-
-        introTl.to(
-          fans,
-          {
-            x: (i: number) => getArcXY(HERO_ARC_CARDS[i]).x,
-            y: (i: number) => getArcXY(HERO_ARC_CARDS[i]).y,
-            rotation: (i: number) => HERO_ARC_CARDS[i].rotate,
-            scale: (i: number) => HERO_ARC_CARDS[i].baseScale,
-            duration: 0.78,
-            ease: 'power3.inOut',
-          },
-          0.56
-        );
-
-        introTl.to(
-          '.hero-footer-stagger',
-          { opacity: 1, y: 0, stagger: 0.07, duration: 0.44 },
-          0.76
-        );
-      }
-
-      // 2. Desktop Pin & Continuous Zero-Dead-Zone Crossfade to Architectural Bento
-      const mm = gsap.matchMedia();
-
-      mm.add('(min-width: 1024px)', () => {
-        if (reduced) {
-          gsap.set(wrapper, { height: 'auto', overflow: 'visible' });
-          gsap.set([heroLayer, partnerLayer], {
-            position: 'relative',
-            inset: 'auto',
-            autoAlpha: 1,
-            pointerEvents: 'auto',
-          });
-          gsap.set(bentoCards, { autoAlpha: 1, clearProps: 'transform' });
-          return;
-        }
-
-        gsap.set(partnerLayer, { autoAlpha: 0, pointerEvents: 'none' });
-        gsap.set(heroLayer, { autoAlpha: 1, pointerEvents: 'auto' });
-
-        if (!ready) return;
-
-        const scrollTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: wrapper,
-            start: 'top top',
-            end: '+=92%',
-            pin: true,
-            scrub: 0.35,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onEnter: playCardVideos,
-            onEnterBack: playCardVideos,
-            onLeave: pauseCardVideos,
-            onUpdate: (self) => {
-              if (self.progress > 0.03 && introTlRef.current && introTlRef.current.progress() < 1) {
-                introTlRef.current.progress(1);
-              }
-            },
-          },
-        });
-
-        // Lift Hero headline & CTAs early
-        scrollTl.to(
-          '.hero-scroll-exit',
-          {
-            y: -40,
-            autoAlpha: 0,
-            stagger: 0.02,
-            duration: 0.26,
-            ease: 'power2.inOut',
-          },
-          0
-        );
-
-        // Glide & align Hero cards horizontally into the 4 Bento column centers
-        scrollTl.to(
-          slots,
-          {
-            x: (i: number) => {
-              const card = HERO_ARC_CARDS[i];
-              return bentoCols[card.targetBentoCol] - card.arcFactor * fanHalfSpan;
-            },
-            y: 16,
-            rotation: (i: number) => -HERO_ARC_CARDS[i].rotate,
-            scale: 0.9,
-            duration: 0.42,
-            ease: 'power2.inOut',
-          },
-          0.02
-        );
-
-        // Overlap Bento fade-in (0.14 -> 0.46) directly WITH Hero card fade-out (0.24 -> 0.48) so canvas NEVER blanks out
-        scrollTl.set(partnerLayer, { autoAlpha: 1, pointerEvents: 'auto' }, 0.14);
-
-        scrollTl.fromTo(
-          partnerHeaderRef.current,
-          { y: 24, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.3, ease: 'power2.out' },
           0.14
         );
 
-        scrollTl.fromTo(
-          bentoCards,
-          {
-            y: 26,
-            scale: 0.94,
-            autoAlpha: 0,
+        openingTl.to(
+          '.hero-footer-stagger',
+          { opacity: 1, y: 0, stagger: 0.06, duration: 0.44 },
+          0.42
+        );
+      }
+
+      // 2. Smooth Continuous Scroll Flow: Unpinned 1:1 Scrub from Hero Arc -> Partner Bento
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 1024px)', () => {
+        if (reduced || !ready) return;
+
+        // Hero cards subtly straighten & glide as the viewport scrolls smoothly downward (no frozen pin)
+        gsap.to(slots, {
+          x: (i: number) => -HERO_ARC_CARDS[i].arcFactor * 44,
+          y: -18,
+          rotation: (i: number) => -HERO_ARC_CARDS[i].rotate * 0.72,
+          scale: 0.96,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroEl,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+            invalidateOnRefresh: true,
           },
+        });
+
+        gsap.to('.hero-scroll-exit', {
+          y: -18,
+          opacity: 0.78,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroEl,
+            start: '25% top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+
+        // Section 2 Bento enters naturally with clean grid stagger
+        gsap.fromTo(
+          bentoCards,
+          { y: 24, opacity: 0.25 },
           {
             y: 0,
-            scale: 1,
-            autoAlpha: 1,
-            stagger: 0.035,
-            duration: 0.32,
-            ease: 'power2.out',
-          },
-          0.18
+            opacity: 1,
+            duration: 0.52,
+            stagger: { each: 0.065, from: 'start', grid: 'auto' },
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: partnerEl,
+              start: 'top 84%',
+              once: true,
+            },
+          }
         );
-
-        scrollTl.to(
-          slots,
-          {
-            autoAlpha: 0,
-            scale: 0.96,
-            duration: 0.24,
-            ease: 'power1.inOut',
-          },
-          0.26
-        );
-
-        scrollTl.set(heroLayer, { autoAlpha: 0, pointerEvents: 'none' }, 0.44);
-
-        scrollTl.fromTo(
-          partnerTaglineRef.current,
-          { y: 12, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.24, ease: 'power2.out' },
-          0.36
-        );
-
-        // Short settled hold so Bento stays crisp before releasing pin
-        scrollTl.to({}, { duration: 0.28 });
-      });
-
-      mm.add('(max-width: 1023px)', () => {
-        gsap.set([heroLayer, partnerLayer], { clearProps: 'all' });
-        gsap.set(bentoCards, { clearProps: 'all' });
       });
 
       return () => mm.revert();
     },
-    { scope: wrapperRef, dependencies: [ready] }
+    { scope: rootRef, dependencies: [ready] }
   );
 
   const activeHoverCard = hoveredIdx !== null ? HERO_ARC_CARDS[hoveredIdx] : null;
@@ -638,18 +525,15 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
   };
 
   return (
-    <div
-      ref={wrapperRef}
-      id="hero-stage"
-      className="relative w-full overflow-hidden idm-hero-backdrop lg:h-screen"
-    >
-      {/* ──────────────── LAYER 1: HERO CRESCENT ARC ──────────────── */}
+    <div ref={rootRef} className="w-full overflow-x-clip">
+      {/* ──────────────── SECTION 1: HERO CRESCENT ARC ──────────────── */}
       <section
-        ref={heroLayerRef}
+        ref={heroSectionRef}
+        id="hero-stage"
         aria-label="Hero showcase"
-        className="relative lg:absolute lg:inset-0 z-20 flex flex-col justify-between gap-7 lg:gap-0 pt-24 pb-12 lg:pt-[88px] lg:pb-8 px-5 md:px-10"
+        className="relative flex flex-col justify-between gap-7 lg:gap-4 min-h-[calc(100vh-8px)] pt-24 pb-10 lg:pt-[88px] lg:pb-10 px-5 md:px-10 idm-hero-backdrop"
       >
-        {/* Top Display Lockup with AnimMasterLib Masked-Up Lines */}
+        {/* Top Display Lockup */}
         <div className="hero-scroll-exit relative z-20 mx-auto max-w-4xl text-center shrink-0">
           <ArchitecturalKicker
             index="16 Divisions"
@@ -672,9 +556,12 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
           </h1>
         </div>
 
-        {/* Desktop 7-Card Crescent Arc with Outer-Side Label Alignment (Zero Text Clipping) */}
-        <div className="relative z-10 mx-auto hidden lg:flex w-full max-w-[1320px] flex-1 min-h-0 items-center justify-center">
-          <div className="relative flex h-[270px] xl:h-[300px] 2xl:h-[324px] w-full items-center justify-center">
+        {/* Desktop 7-Card Crescent Arc with Outer-Side Label Alignment */}
+        <div
+          ref={arcStageRef}
+          className="relative z-10 mx-auto hidden lg:flex w-full max-w-[1320px] flex-1 min-h-[260px] items-center justify-center"
+        >
+          <div className="relative flex h-[265px] xl:h-[296px] 2xl:h-[316px] w-full items-center justify-center">
             {HERO_ARC_CARDS.map((card, idx) => {
               const hovered = hoveredIdx === idx;
               const isRightCard = card.arcFactor > 0;
@@ -696,76 +583,68 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
                     }}
                     className="hero-fan-card will-change-transform"
                   >
-                    <div
-                      ref={(el) => {
-                        cardFloatRefs.current[idx] = el;
-                      }}
-                      className="will-change-transform"
+                    <button
+                      type="button"
+                      data-cursor-snap
+                      onMouseEnter={() => setHoveredIdx(idx)}
+                      onMouseLeave={() => setHoveredIdx((prev) => (prev === idx ? null : prev))}
+                      onFocus={() => setHoveredIdx(idx)}
+                      onBlur={() => setHoveredIdx((prev) => (prev === idx ? null : prev))}
+                      onClick={() => onSelectDivision(card.divisionId)}
+                      aria-label={`${card.title} — Open ${division.title}`}
+                      className={`group relative block h-[188px] w-[180px] xl:h-[212px] xl:w-[202px] 2xl:h-[228px] 2xl:w-[218px] cursor-pointer overflow-hidden rounded-[22px] bg-[#092344] text-left transition-[transform,box-shadow] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-2 ${
+                        hovered
+                          ? '-translate-y-3 scale-[1.04] ring-2 ring-[#FFD21E] shadow-[0_26px_52px_-16px_rgba(9,35,68,0.48)]'
+                          : 'ring-2 ring-white shadow-[0_18px_36px_-14px_rgba(9,35,68,0.26)]'
+                      }`}
                     >
-                      <button
-                        type="button"
-                        data-cursor-snap
-                        onMouseEnter={() => setHoveredIdx(idx)}
-                        onMouseLeave={() => setHoveredIdx((prev) => (prev === idx ? null : prev))}
-                        onFocus={() => setHoveredIdx(idx)}
-                        onBlur={() => setHoveredIdx((prev) => (prev === idx ? null : prev))}
-                        onClick={() => onSelectDivision(card.divisionId)}
-                        aria-label={`${card.title} — Open ${division.title}`}
-                        className={`group relative block h-[188px] w-[180px] xl:h-[212px] xl:w-[202px] 2xl:h-[228px] 2xl:w-[218px] cursor-pointer overflow-hidden rounded-[22px] bg-[#092344] text-left transition-[transform,box-shadow] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-2 ${
-                          hovered
-                            ? '-translate-y-3 scale-[1.04] ring-2 ring-[#FFD21E] shadow-[0_26px_52px_-16px_rgba(9,35,68,0.48)]'
-                            : 'ring-2 ring-white shadow-[0_18px_36px_-14px_rgba(9,35,68,0.28)]'
+                      <video
+                        ref={(el) => {
+                          videoRefs.current[idx] = el;
+                        }}
+                        src={card.videoSrc}
+                        poster={card.poster}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        data-state="loading"
+                        onPlay={(e) => {
+                          e.currentTarget.dataset.state = 'playing';
+                        }}
+                        onPause={(e) => {
+                          e.currentTarget.dataset.state = 'paused';
+                        }}
+                        aria-label={card.title}
+                        className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105"
+                      />
+
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#092344]/85 via-[#092344]/15 to-transparent" />
+
+                      <div
+                        className={`absolute top-2.5 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-mono-tabular font-medium text-[#092344] shadow-xs ${
+                          isRightCard ? 'right-2.5' : 'left-2.5'
                         }`}
                       >
-                        <video
-                          ref={(el) => {
-                            videoRefs.current[idx] = el;
-                          }}
-                          src={card.videoSrc}
-                          poster={card.poster}
-                          autoPlay
-                          muted
-                          loop
-                          playsInline
-                          preload="metadata"
-                          data-state="loading"
-                          onPlay={(e) => {
-                            e.currentTarget.dataset.state = 'playing';
-                          }}
-                          onPause={(e) => {
-                            e.currentTarget.dataset.state = 'paused';
-                          }}
-                          aria-label={card.title}
-                          className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105"
+                        <DivisionIcon icon={division.icon} size={11} />
+                        <span>{card.tag}</span>
+                      </div>
+
+                      <div
+                        className={`absolute inset-x-2.5 bottom-2.5 flex items-end justify-between gap-1.5 ${
+                          isRightCard ? 'flex-row-reverse text-right' : 'text-left'
+                        }`}
+                      >
+                        <span className="font-display text-[13px] font-medium leading-tight text-white">
+                          {card.title}
+                        </span>
+                        <ArrowUpRight
+                          size={13}
+                          className="shrink-0 text-[#FFD21E] opacity-0 transition-[opacity,transform] duration-200 group-hover:opacity-100"
                         />
-
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#092344]/85 via-[#092344]/15 to-transparent" />
-
-                        {/* Tag pill aligned toward the exposed outer edge so neighbors never clip it */}
-                        <div
-                          className={`absolute top-2.5 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-mono-tabular font-medium text-[#092344] shadow-xs ${
-                            isRightCard ? 'right-2.5' : 'left-2.5'
-                          }`}
-                        >
-                          <DivisionIcon icon={division.icon} size={11} />
-                          <span>{card.tag}</span>
-                        </div>
-
-                        <div
-                          className={`absolute inset-x-2.5 bottom-2.5 flex items-end justify-between gap-1.5 ${
-                            isRightCard ? 'flex-row-reverse text-right' : 'text-left'
-                          }`}
-                        >
-                          <span className="font-display text-[13px] font-medium leading-tight text-white">
-                            {card.title}
-                          </span>
-                          <ArrowUpRight
-                            size={13}
-                            className="shrink-0 text-[#FFD21E] opacity-0 transition-[opacity,transform] duration-200 group-hover:opacity-100"
-                          />
-                        </div>
-                      </button>
-                    </div>
+                      </div>
+                    </button>
                   </div>
                 </div>
               );
@@ -773,7 +652,7 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
           </div>
         </div>
 
-        {/* Tablet & Mobile (< 1024px) Balanced Card Row with Matched WebP Posters */}
+        {/* Tablet & Mobile (< 1024px) Balanced Card Row */}
         <div className="relative z-10 mx-auto w-full max-w-md lg:hidden">
           <div className="grid grid-cols-3 gap-2.5">
             {[HERO_ARC_CARDS[1], HERO_ARC_CARDS[3], HERO_ARC_CARDS[6]].map((card, i) => {
@@ -857,32 +736,31 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
         </div>
       </section>
 
-      {/* ────────── LAYER 2: VENGEANCE UI ARCHITECTURAL DRAFTING BENTO ────────── */}
+      {/* ────────── SECTION 2: ARCHITECTURAL GROWTH PARTNER BENTO ────────── */}
       <section
-        ref={partnerLayerRef}
+        ref={partnerSectionRef}
         id="partner-stage"
         aria-label="Architectural Growth System"
-        className="relative lg:absolute lg:inset-0 z-10 lg:opacity-0 lg:invisible lg:pointer-events-none flex flex-col justify-between py-16 lg:pt-[88px] lg:pb-8 px-5 md:px-10 border-t border-[#092344]/8 lg:border-t-0"
+        className="relative flex flex-col justify-between py-20 md:py-24 px-5 md:px-10 idm-paper-surface border-t border-[#092344]/8"
       >
-        <div ref={partnerHeaderRef} className="mx-auto max-w-3xl text-center shrink-0">
+        <div className="mx-auto max-w-3xl text-center">
           <ArchitecturalKicker
             index="01–16"
             label="Four connected pillars, one brief"
-            className="mb-2.5"
+            className="mb-3"
           />
           <h2
             className="font-display font-medium text-[#092344] tracking-[-0.032em] leading-[1.06]"
-            style={{ fontSize: 'clamp(1.85rem, 3.6vw, 3.15rem)' }}
+            style={{ fontSize: 'clamp(1.9rem, 3.6vw, 3.15rem)' }}
           >
-            Your complete
-            <span className="block font-editorial italic font-normal text-[#092344]">
+            Your complete{' '}
+            <span className="font-editorial italic font-normal text-[#092344]">
               business growth partner
             </span>
           </h2>
         </div>
 
-        {/* 4-Column Architectural Drafting Bento Grid (Zero muddy corner shadows) */}
-        <div className="mx-auto my-8 lg:my-2 w-full max-w-[1280px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 xl:gap-5 items-stretch">
+        <div className="mx-auto my-12 w-full max-w-[1360px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
           {PARTNER_BENTO.map((item, idx) => {
             const dark = Boolean(item.darkSurface);
             const badgeClass =
@@ -901,20 +779,18 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
                 type="button"
                 data-cursor-snap
                 onClick={() => handleBentoClick(item)}
-                className={`group flex cursor-pointer flex-col justify-between gap-4 rounded-[24px] p-4 sm:p-5 text-left transition-[transform,box-shadow,border-color] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] focus-visible:outline-2 ${
+                className={`group flex cursor-pointer flex-col justify-between gap-4 rounded-[20px] p-5 text-left transition-[transform,box-shadow,border-color] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] focus-visible:outline-2 ${
                   dark
                     ? 'idm-navy-panel hover:border-[#FFD21E]/55'
-                    : 'idm-card-surface hover:border-[#092344]/24 hover:-translate-y-0.5'
+                    : 'bg-white border border-[#092344]/10 hover:border-[#092344]/26 hover:-translate-y-0.5'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`inline-flex items-center rounded-full px-3 py-1 font-mono-tabular text-[11px] font-medium ${badgeClass}`}
-                    >
-                      {item.code} · {item.badge}
-                    </span>
-                  </div>
+                  <span
+                    className={`inline-flex items-center rounded-full px-3 py-1 font-mono-tabular text-[11px] font-medium ${badgeClass}`}
+                  >
+                    {item.code} · {item.badge}
+                  </span>
                   <ArrowUpRight
                     size={16}
                     className={`transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
@@ -927,7 +803,7 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
 
                 <div>
                   <p
-                    className={`font-display text-[15px] font-medium leading-snug mb-2.5 ${
+                    className={`font-display text-[15.5px] font-medium leading-snug mb-2.5 ${
                       dark ? 'text-white' : 'text-[#092344]'
                     }`}
                   >
@@ -953,14 +829,14 @@ export const HeroGrowthStage: React.FC<HeroGrowthStageProps> = ({
           })}
         </div>
 
-        <div ref={partnerTaglineRef} className="text-center shrink-0">
+        <div className="text-center">
           <p className="font-mono-tabular text-[13px] text-[#526074]">
             We build · We grow · We scale — select any pillar to inspect capabilities
           </p>
         </div>
       </section>
 
-      {/* ────────── STUDIO FILM LIGHTBOX MODAL (Concentric 24px -> p-3 -> 12px) ────────── */}
+      {/* ────────── STUDIO FILM LIGHTBOX MODAL ────────── */}
       {reelOpen && (
         <div
           role="dialog"

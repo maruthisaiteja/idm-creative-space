@@ -32,10 +32,11 @@ declare global {
   }
 }
 
-export const SmoothScrollShell: React.FC<{ children: React.ReactNode; enabled?: boolean }> = ({
-  children,
-  enabled = true,
-}) => {
+export const SmoothScrollShell: React.FC<{
+  children: React.ReactNode;
+  enabled?: boolean;
+  locked?: boolean;
+}> = ({ children, enabled = true, locked = false }) => {
   const lenisRef = useRef<Lenis | null>(null);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -49,22 +50,23 @@ export const SmoothScrollShell: React.FC<{ children: React.ReactNode; enabled?: 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
 
-    // Ensure document overflow is clear before binding Lenis wheel listener
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
-
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.095,
       smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.25,
       autoResize: true,
     });
 
     lenisRef.current = lenis;
     window.__idmLenis = lenis;
 
-    lenis.on('scroll', ScrollTrigger.update);
+    if (locked) {
+      lenis.stop();
+    }
+
+    const onLenisScroll = () => ScrollTrigger.update();
+    lenis.on('scroll', onLenisScroll);
 
     const updateTicker = (time: number) => {
       lenis.raf(time * 1000);
@@ -75,6 +77,11 @@ export const SmoothScrollShell: React.FC<{ children: React.ReactNode; enabled?: 
     let lastWidth = window.innerWidth;
     let resizeTimer = 0;
 
+    const refreshLayout = () => {
+      lenis.resize();
+      ScrollTrigger.refresh();
+    };
+
     const handleResize = () => {
       lenis.resize();
       if (window.innerWidth !== lastWidth) {
@@ -82,11 +89,14 @@ export const SmoothScrollShell: React.FC<{ children: React.ReactNode; enabled?: 
         window.clearTimeout(resizeTimer);
         resizeTimer = window.setTimeout(() => {
           ScrollTrigger.refresh();
-        }, 150);
+        }, 140);
       }
     };
 
     window.addEventListener('resize', handleResize, { passive: true });
+    document.fonts?.ready?.then(() => {
+      refreshLayout();
+    });
 
     const refreshRaf = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
@@ -96,13 +106,27 @@ export const SmoothScrollShell: React.FC<{ children: React.ReactNode; enabled?: 
       cancelAnimationFrame(refreshRaf);
       window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', handleResize);
-      lenis.off('scroll', ScrollTrigger.update);
+      lenis.off('scroll', onLenisScroll);
       gsap.ticker.remove(updateTicker);
       lenis.destroy();
       lenisRef.current = null;
       delete window.__idmLenis;
     };
   }, [enabled]);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (locked) {
+      lenis.stop();
+    } else {
+      lenis.start();
+      requestAnimationFrame(() => {
+        lenis.resize();
+        ScrollTrigger.refresh();
+      });
+    }
+  }, [locked]);
 
   return (
     <>

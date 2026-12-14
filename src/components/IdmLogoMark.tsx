@@ -31,7 +31,6 @@ export const IdmLogoMark: React.FC<IdmLogoMarkProps> = ({
 
   const markHeight = size === 'sm' ? 'h-9' : size === 'lg' ? 'h-14' : 'h-11';
   const titleColor = tone === 'dark' ? '#FFFFFF' : '#092344';
-  const subColor = tone === 'dark' ? 'rgba(255, 255, 255, 0.7)' : '#526074';
 
   return (
     <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
@@ -42,22 +41,14 @@ export const IdmLogoMark: React.FC<IdmLogoMarkProps> = ({
       />
 
       {showSubtext && (
-        <span className="flex flex-col leading-none text-left">
-          <span
-            className="font-display font-semibold tracking-[-0.02em]"
-            style={{
-              color: titleColor,
-              fontSize: size === 'sm' ? '14.5px' : size === 'lg' ? '18px' : '15.5px',
-            }}
-          >
-            IDM Creative Space
-          </span>
-          <span
-            className="mt-1 text-[11px] font-medium tracking-[-0.01em]"
-            style={{ color: subColor }}
-          >
-            Digital Growth Studio
-          </span>
+        <span
+          className="font-display font-semibold tracking-[-0.02em] leading-none text-left"
+          style={{
+            color: titleColor,
+            fontSize: size === 'sm' ? '15.5px' : size === 'lg' ? '20px' : '16.5px',
+          }}
+        >
+          IDM Creative Space
         </span>
       )}
     </span>

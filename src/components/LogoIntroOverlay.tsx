@@ -14,8 +14,8 @@ interface LogoIntroOverlayProps {
 }
 
 /**
- * First-visit-per-session 3x MP4 brand reveal with crisp bottom-right skip control
- * (>= 44x44px mobile touch area), Escape dismiss, and automatic safety release.
+ * Every-refresh 3x MP4 brand reveal with crisp bottom-right skip control
+ * (>= 44x44px mobile touch area), Escape dismiss, and seamless scroll unlock.
  */
 export function LogoIntroOverlay({ onComplete }: LogoIntroOverlayProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -25,19 +25,8 @@ export function LogoIntroOverlay({ onComplete }: LogoIntroOverlayProps) {
   const finishIntro = useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
-    try {
-      window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-    } catch {
-      /* ignore private mode storage limits */
-    }
     onComplete();
   }, [onComplete]);
-
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      finishIntro();
-    }
-  }, [prefersReducedMotion, finishIntro]);
 
   const applyIntroSpeed = useCallback(() => {
     const vid = videoRef.current;
@@ -47,6 +36,7 @@ export function LogoIntroOverlay({ onComplete }: LogoIntroOverlayProps) {
   }, []);
 
   useEffect(() => {
+    window.__idmLenis?.stop();
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
     document.documentElement.style.overflow = 'hidden';
@@ -55,6 +45,7 @@ export function LogoIntroOverlay({ onComplete }: LogoIntroOverlayProps) {
     return () => {
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
+      window.__idmLenis?.start();
     };
   }, []);
 
@@ -142,7 +133,7 @@ export function LogoIntroOverlay({ onComplete }: LogoIntroOverlayProps) {
       exit={{
         opacity: 0,
         scale: prefersReducedMotion ? 1 : 1.015,
-        transition: { duration: 0.36, ease: INTRO_EASE },
+        transition: { duration: 0.26, ease: INTRO_EASE },
       }}
       className="fixed inset-0 z-[100] idm-intro-stage flex items-center justify-center overflow-hidden select-none"
     >
@@ -156,7 +147,6 @@ export function LogoIntroOverlay({ onComplete }: LogoIntroOverlayProps) {
         onLoadedMetadata={applyIntroSpeed}
         onPlay={applyIntroSpeed}
         onEnded={finishIntro}
-        onError={finishIntro}
         className="idm-intro-video opacity-100"
       />
 
