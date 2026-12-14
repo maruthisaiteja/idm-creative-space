@@ -1,9 +1,14 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PROCESS_STAGES, SERVICE_DIVISIONS } from '../data/catalogueData';
 import { DivisionIcon } from './MotionSystem';
-import { ArchitecturalKicker, IDM_EASE } from './craft/CraftPrimitives';
+import { ArchitecturalKicker, IDM_EASE, RollingCounter } from './craft/CraftPrimitives';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const STAGE_TILE_MAP: Record<string, string[]> = {
   '1': ['brand-strategy', 'growth-consulting'],
@@ -17,7 +22,41 @@ interface ProcessStepsProps {
 }
 
 export const ProcessSteps: React.FC<ProcessStepsProps> = ({ onSelectDivision }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const svgPathRef = useRef<SVGPathElement | null>(null);
+  const manualLockRef = useRef(false);
   const [activeStep, setActiveStep] = useState<string>('1');
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const pathEl = svgPathRef.current;
+      if (!section) return;
+
+      if (pathEl) {
+        const len = pathEl.getTotalLength();
+        gsap.set(pathEl, { strokeDasharray: len, strokeDashoffset: len });
+        gsap.to(pathEl, {
+          strokeDashoffset: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 68%',
+            end: 'bottom 58%',
+            scrub: true,
+            onUpdate: (self) => {
+              if (manualLockRef.current) return;
+              const p = self.progress;
+              const idx = p < 0.25 ? '1' : p < 0.55 ? '2' : p < 0.82 ? '3' : '4';
+              setActiveStep((prev) => (prev === idx ? prev : idx));
+            },
+          },
+        });
+      }
+    },
+    { scope: sectionRef }
+  );
+
   const stage = PROCESS_STAGES.find((s) => s.step === activeStep) ?? PROCESS_STAGES[0];
   const stageDivisions = (STAGE_TILE_MAP[stage.step] ?? [])
     .map((id) => SERVICE_DIVISIONS.find((d) => d.id === id))
@@ -25,13 +64,19 @@ export const ProcessSteps: React.FC<ProcessStepsProps> = ({ onSelectDivision }) 
 
   const progressRatio = Number(stage.step) / 4;
 
+  const handleManualStep = (step: string) => {
+    manualLockRef.current = true;
+    setActiveStep(step);
+  };
+
   return (
     <section
+      ref={sectionRef}
       id="process-stage"
-      className="relative py-20 md:py-24 px-5 md:px-10 bg-white border-t border-[#092344]/8"
+      className="relative overflow-x-clip py-20 md:py-24 px-5 sm:px-8 md:px-10 bg-white border-t border-[#092344]/8"
     >
       <div className="mx-auto max-w-[1360px] grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div className="lg:col-span-7 flex flex-col justify-between">
+        <div className="lg:col-span-7 min-w-0 flex flex-col justify-between">
           <div>
             <ArchitecturalKicker index="Workflow" label="Four-phase execution" className="mb-3" />
             <h2
@@ -49,7 +94,7 @@ export const ProcessSteps: React.FC<ProcessStepsProps> = ({ onSelectDivision }) 
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.24, ease: IDM_EASE }}
-                className="mt-9 min-h-[144px]"
+                className="mt-8 min-h-[136px]"
               >
                 <span className="font-mono-tabular text-[13px] font-medium text-[#132C68]">
                   {stage.window}
@@ -67,20 +112,37 @@ export const ProcessSteps: React.FC<ProcessStepsProps> = ({ onSelectDivision }) 
             </AnimatePresence>
           </div>
 
-          {/* Stepped OriginKit Milestone Progress Track + Crisp Outlined Numerals 1..4 */}
-          <div className="mt-9 max-w-2xl">
-            <div className="relative h-[3px] w-full rounded-full bg-[#092344]/10 overflow-hidden mb-7">
+          {/* OriginKit Stepped SVG Spine + Interactive Outlined Numerals 1..4 */}
+          <div className="mt-8 max-w-2xl">
+            <div className="relative h-6 w-full mb-5 flex items-center" aria-hidden="true">
+              <svg viewBox="0 0 600 12" className="h-3 w-full overflow-visible">
+                <path
+                  d="M 4 6 L 596 6"
+                  fill="none"
+                  stroke="rgba(9, 35, 68, 0.16)"
+                  strokeWidth="2"
+                  strokeDasharray="4 6"
+                />
+                <path
+                  ref={svgPathRef}
+                  d="M 4 6 L 596 6"
+                  fill="none"
+                  stroke="#092344"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
               <motion.div
-                className="h-full bg-[#092344] origin-left"
-                animate={{ scaleX: progressRatio }}
-                transition={{ duration: 0.36, ease: IDM_EASE }}
+                className="pointer-events-none absolute top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-[#FFD21E] border-2 border-[#092344]"
+                animate={{ left: `calc(${progressRatio * 100}% - 10px)` }}
+                transition={{ duration: 0.34, ease: IDM_EASE }}
               />
             </div>
 
             <div
               role="tablist"
               aria-label="Growth process stages"
-              className="grid grid-cols-4 gap-3 sm:gap-6"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5"
             >
               {PROCESS_STAGES.map((item) => {
                 const selected = item.step === stage.step;
@@ -91,19 +153,23 @@ export const ProcessSteps: React.FC<ProcessStepsProps> = ({ onSelectDivision }) 
                     role="tab"
                     aria-selected={selected}
                     data-cursor-snap
-                    onClick={() => setActiveStep(item.step)}
-                    className="group min-h-[48px] flex flex-col items-start cursor-pointer text-left focus-visible:outline-2 active:scale-[0.96] transition-transform duration-150"
+                    onClick={() => handleManualStep(item.step)}
+                    className={`group min-h-[48px] flex flex-col items-start rounded-[14px] p-3 cursor-pointer text-left transition-colors duration-200 focus-visible:outline-2 active:scale-[0.96] ${
+                      selected
+                        ? 'bg-[#F7F5EF] border border-[#092344]/16'
+                        : 'border border-transparent hover:bg-[#F7F5EF]/60'
+                    }`}
                   >
                     <span
                       className={`idm-step-numeral leading-none font-semibold select-none ${
                         selected ? 'idm-step-numeral-active scale-[1.03]' : 'group-hover:opacity-80'
                       }`}
-                      style={{ fontSize: 'clamp(2.9rem, 5.5vw, 4.75rem)' }}
+                      style={{ fontSize: 'clamp(2.5rem, 4.6vw, 4rem)' }}
                     >
                       {item.step}
                     </span>
                     <span
-                      className={`mt-2.5 text-[13px] font-medium transition-colors ${
+                      className={`mt-2 text-[13px] font-medium transition-colors ${
                         selected ? 'text-[#092344]' : 'text-[#526074] group-hover:text-[#092344]'
                       }`}
                     >
@@ -116,11 +182,12 @@ export const ProcessSteps: React.FC<ProcessStepsProps> = ({ onSelectDivision }) 
           </div>
         </div>
 
-        <div className="lg:col-span-5 relative flex items-center justify-center py-4">
-          <div className="relative w-full max-w-[440px] rounded-[24px] idm-navy-panel p-6 sm:p-7">
+        <div className="lg:col-span-5 min-w-0 relative flex items-center justify-center py-2">
+          <div className="relative w-full max-w-[460px] rounded-[24px] idm-navy-panel p-6 sm:p-7">
             <div className="flex items-center justify-between pb-4 border-b border-white/12">
-              <span className="font-mono-tabular text-[12px] text-[#FFD21E]">
-                Active Stage 0{stage.step}
+              <span className="inline-flex items-center gap-1 font-mono-tabular text-[12px] text-[#FFD21E]">
+                <span>Stage</span>
+                <RollingCounter value={`0${stage.step}`} />
               </span>
               <span className="font-mono-tabular text-[12px] text-white/70">
                 We Build · Grow · Scale

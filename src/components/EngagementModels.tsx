@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ENGAGEMENT_MODELS, SERVICE_DIVISIONS, type EngagementModel } from '../data/catalogueData';
@@ -7,6 +10,8 @@ import { FlowVideo } from './FlowVideo';
 import { ArchitecturalKicker, IDM_EASE, TextRollLabel } from './craft/CraftPrimitives';
 import boutiqueImg from '../assets/images/reel_indian_boutique.jpg';
 import studioImg from '../assets/images/idm_strategist_studio.jpg';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface EngagementModelsProps {
   onConfigureModel: (model: EngagementModel) => void;
@@ -49,11 +54,58 @@ const MODEL_VISUALS: Record<
 };
 
 export const EngagementModels: React.FC<EngagementModelsProps> = ({ onConfigureModel }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const fanGroupRef = useRef<HTMLDivElement | null>(null);
   const [selectedId, setSelectedId] = useState<EngagementModel['id']>('growth');
   const current = ENGAGEMENT_MODELS.find((m) => m.id === selectedId) ?? ENGAGEMENT_MODELS[1];
 
+  useGSAP(
+    () => {
+      const fanGroup = fanGroupRef.current;
+      if (!fanGroup) return;
+
+      gsap.fromTo(
+        '.plan-radio-item',
+        { x: -18, opacity: 0.3 },
+        {
+          x: 0,
+          opacity: 1,
+          stagger: 0.07,
+          duration: 0.55,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: fanGroup,
+            start: 'top 84%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        fanGroup,
+        { y: 34, scale: 0.92, opacity: 0.25 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.7,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: fanGroup,
+            start: 'top 84%',
+            once: true,
+          },
+        }
+      );
+    },
+    { scope: sectionRef }
+  );
+
   return (
     <section
+      ref={sectionRef}
       id="plans-stage"
       className="relative overflow-x-clip py-20 md:py-24 px-5 sm:px-8 md:px-10 idm-paper-surface border-t border-[#092344]/8"
     >
@@ -89,7 +141,7 @@ export const EngagementModels: React.FC<EngagementModelsProps> = ({ onConfigureM
                   aria-checked={selected}
                   data-cursor-snap
                   onClick={() => setSelectedId(model.id)}
-                  className={`w-full cursor-pointer rounded-[18px] px-5 py-4 text-left transition-[background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.985] ${
+                  className={`plan-radio-item w-full cursor-pointer rounded-[18px] px-5 py-4 text-left transition-[background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.985] ${
                     selected
                       ? 'idm-navy-panel'
                       : 'bg-white border border-[#092344]/10 hover:border-[#092344]/26 text-[#092344]'
@@ -132,7 +184,7 @@ export const EngagementModels: React.FC<EngagementModelsProps> = ({ onConfigureM
 
           {/* Center Column: Media-Backed Fanned 3-Card Engagement Stack (Strictly contained within 4 cols) */}
           <div className="lg:col-span-4 min-w-0 flex items-center justify-center py-6">
-            <div className="relative flex items-center justify-center">
+            <div ref={fanGroupRef} className="relative flex items-center justify-center">
               {ENGAGEMENT_MODELS.map((model, idx) => {
                 const selected = model.id === current.id;
                 const visual = MODEL_VISUALS[model.id];

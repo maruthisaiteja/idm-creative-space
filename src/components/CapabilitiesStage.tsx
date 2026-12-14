@@ -1,4 +1,7 @@
 import React, { useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { ArrowUpRight, Check, CheckCircle2, Layers, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -19,7 +22,10 @@ import {
   type TabOption,
 } from './craft/CraftPrimitives';
 
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
 type PillarFilter = 'all' | PillarId;
+type DossierView = 'highlights' | 'full';
 
 const PILLAR_VIDEO_MAP: Record<PillarId, string> = {
   strategy: '/flows/pillar-strategy.mp4',
@@ -50,14 +56,63 @@ export const CapabilitiesStage: React.FC<CapabilitiesStageProps> = ({
   selectedBriefDivisions,
   onToggleBriefDivision,
 }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const indexGridRef = useRef<HTMLDivElement | null>(null);
+  const dossierRef = useRef<HTMLDivElement | null>(null);
+
   const [filterPillar, setFilterPillar] = useState<PillarFilter>('all');
+  const [dossierView, setDossierView] = useState<DossierView>('highlights');
   const [hoverRect, setHoverRect] = useState<{
     left: number;
     top: number;
     width: number;
     height: number;
   } | null>(null);
-  const indexGridRef = useRef<HTMLDivElement | null>(null);
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const grid = indexGridRef.current;
+      const dossier = dossierRef.current;
+      if (!section || !grid || !dossier) return;
+
+      gsap.fromTo(
+        '.service-index-cell',
+        { y: 16, opacity: 0.25 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.45,
+          stagger: { each: 0.025, from: 'start', grid: 'auto' },
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: grid,
+            start: 'top 86%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        dossier,
+        { y: 32, opacity: 0.25 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.68,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: dossier,
+            start: 'top 84%',
+            once: true,
+          },
+        }
+      );
+    },
+    { scope: sectionRef }
+  );
 
   const activeDivision =
     SERVICE_DIVISIONS.find((d) => d.id === activeDivisionId) ?? SERVICE_DIVISIONS[0];
@@ -94,6 +149,7 @@ export const CapabilitiesStage: React.FC<CapabilitiesStageProps> = ({
 
   return (
     <section
+      ref={sectionRef}
       id="services-stage"
       className="relative overflow-x-clip py-20 md:py-24 px-5 sm:px-8 md:px-10 idm-paper-surface border-t border-[#092344]/8"
     >
@@ -114,7 +170,7 @@ export const CapabilitiesStage: React.FC<CapabilitiesStageProps> = ({
               <span className="font-editorial italic font-normal">One integrated engine</span>
             </h2>
             <p className="mt-3 text-[15.5px] text-[#526074] leading-relaxed">
-              Select any named division below to inspect deliverables, live pillar craft, and brief fit.
+              Select any named division below to inspect live pillar craft, highlights, or full deliverables.
             </p>
           </div>
 
@@ -142,7 +198,7 @@ export const CapabilitiesStage: React.FC<CapabilitiesStageProps> = ({
 
         {/* Master-Detail Split: Left Named Division Matrix + Right Scope Dossier */}
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-10 items-start">
-          {/* LEFT RAIL: Named Interactive Division Directory (Zero unlabeled numbers) */}
+          {/* LEFT RAIL: Named Interactive Division Directory */}
           <div className="lg:col-span-5 min-w-0">
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="font-mono-tabular text-[12px] text-[#526074]">
@@ -185,7 +241,7 @@ export const CapabilitiesStage: React.FC<CapabilitiesStageProps> = ({
                     data-cursor-snap
                     onMouseEnter={handleRowHover}
                     onClick={() => onChangeDivision(div.id)}
-                    className={`relative z-10 flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] px-3 py-2 text-left transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${
+                    className={`service-index-cell relative z-10 flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] px-3 py-2 text-left transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${
                       selected
                         ? 'bg-[#092344] text-white shadow-sm'
                         : 'text-[#092344] hover:text-[#092344]'
@@ -196,7 +252,7 @@ export const CapabilitiesStage: React.FC<CapabilitiesStageProps> = ({
                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
                           selected
                             ? 'border-[#FFD21E]/40 bg-white/10 text-[#FFD21E]'
-                            : 'border-[#092344]/10 bg-white text-[#132C68]'
+                            : 'border-[#092344]/10 bg-[#F7F5EF] text-[#132C68]'
                         }`}
                       >
                         <DivisionIcon icon={div.icon} size={14} strokeWidth={1.7} />
@@ -231,10 +287,9 @@ export const CapabilitiesStage: React.FC<CapabilitiesStageProps> = ({
             </div>
           </div>
 
-          {/* RIGHT DOSSIER: Architectural Showcase + Full Scope Details (Sticky on desktop) */}
-          <div className="lg:col-span-7 min-w-0 lg:sticky lg:top-24">
+          {/* RIGHT DOSSIER: Sticky Architectural Showcase + Inline Full Scope Preview */}
+          <div ref={dossierRef} className="lg:col-span-7 min-w-0 lg:sticky lg:top-24">
             <div className="overflow-hidden rounded-[24px] border border-[#092344]/10 bg-white p-4 sm:p-6">
-              {/* Top Video Preview Frame (Dark Navy Concentric Envelope) */}
               <div className="relative rounded-[18px] idm-navy-panel p-2.5 overflow-hidden">
                 <div className="relative overflow-hidden rounded-[12px] aspect-[16/9] max-h-[250px] w-full bg-[#04132b] border border-white/10">
                   <CrosshairWipeStage
@@ -271,7 +326,6 @@ export const CapabilitiesStage: React.FC<CapabilitiesStageProps> = ({
                 </div>
               </div>
 
-              {/* Detail Dossier Content */}
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={activeDivision.id}
@@ -295,26 +349,83 @@ export const CapabilitiesStage: React.FC<CapabilitiesStageProps> = ({
                     </div>
                   </div>
 
-                  <div className="mt-6">
-                    <p className="font-mono-tabular text-[12px] text-[#526074] mb-2.5">
-                      Core deliverables highlighted
+                  {/* Quick Inline View Switcher: Key Highlights vs All Items */}
+                  <div className="mt-6 flex items-center justify-between gap-3">
+                    <p className="font-mono-tabular text-[12px] text-[#526074]">
+                      {dossierView === 'highlights'
+                        ? 'Core deliverables highlighted'
+                        : `Complete ${activeDivision.scopeItems.length}-item division scope`}
                     </p>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
-                      {activeDivision.highlights.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-center gap-2.5 py-2.5 border-t border-[#092344]/10 text-[14px] font-medium text-[#092344]"
-                        >
-                          <CheckCircle2
-                            size={15}
-                            strokeWidth={1.7}
-                            className="shrink-0 text-[#132C68]"
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="inline-flex rounded-full border border-[#092344]/12 bg-[#F7F5EF] p-0.5 text-[12px] font-medium">
+                      <button
+                        type="button"
+                        onClick={() => setDossierView('highlights')}
+                        className={`cursor-pointer rounded-full px-3 py-1 transition-colors ${
+                          dossierView === 'highlights'
+                            ? 'bg-[#092344] text-white'
+                            : 'text-[#526074] hover:text-[#092344]'
+                        }`}
+                      >
+                        Summary
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDossierView('full')}
+                        className={`cursor-pointer rounded-full px-3 py-1 transition-colors ${
+                          dossierView === 'full'
+                            ? 'bg-[#092344] text-white'
+                            : 'text-[#526074] hover:text-[#092344]'
+                        }`}
+                      >
+                        All {activeDivision.scopeItems.length}
+                      </button>
+                    </div>
                   </div>
+
+                  <AnimatePresence mode="wait" initial={false}>
+                    {dossierView === 'highlights' ? (
+                      <motion.ul
+                        key="highlights-view"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18, ease: IDM_EASE }}
+                        className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1"
+                      >
+                        {activeDivision.highlights.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-center gap-2.5 py-2.5 border-t border-[#092344]/10 text-[14px] font-medium text-[#092344]"
+                          >
+                            <CheckCircle2
+                              size={15}
+                              strokeWidth={1.7}
+                              className="shrink-0 text-[#132C68]"
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </motion.ul>
+                    ) : (
+                      <motion.div
+                        key="full-view"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18, ease: IDM_EASE }}
+                        className="mt-3 flex flex-wrap gap-1.5 pt-2 border-t border-[#092344]/10"
+                      >
+                        {activeDivision.scopeItems.map((item) => (
+                          <span
+                            key={item}
+                            className="rounded-lg border border-[#092344]/10 bg-[#F7F8FA] px-2.5 py-1 text-[12.5px] font-medium text-[#092344]"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
                   <div className="mt-6 pt-5 border-t border-[#092344]/10 flex flex-wrap items-center justify-between gap-4">
                     <div>
@@ -355,7 +466,7 @@ export const CapabilitiesStage: React.FC<CapabilitiesStageProps> = ({
                         className="idm-corner-cta inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full idm-btn-primary px-6 py-2.5 text-[13.5px] font-medium"
                       >
                         <Layers size={15} strokeWidth={1.65} />
-                        <TextRollLabel>{`Inspect all ${activeDivision.scopeItems.length} items`}</TextRollLabel>
+                        <TextRollLabel>{`Inspect drawer (${activeDivision.scopeItems.length})`}</TextRollLabel>
                       </button>
                     </div>
                   </div>

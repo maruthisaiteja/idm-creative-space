@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import {
   Calendar,
   Check,
@@ -28,6 +31,8 @@ import {
   type TabOption,
 } from './craft/CraftPrimitives';
 import type { AppRoute } from './Navbar';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface BriefBuilderProps {
   selectedDivisions: string[];
@@ -67,6 +72,10 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
   horizon,
   onChangeHorizon,
 }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const formPanelRef = useRef<HTMLFormElement | null>(null);
+  const dossierPanelRef = useRef<HTMLDivElement | null>(null);
+
   const [activePickerPillar, setActivePickerPillar] = useState<PillarId>('strategy');
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
@@ -74,6 +83,50 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
   const [notes, setNotes] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useGSAP(
+    () => {
+      const formEl = formPanelRef.current;
+      const dossierEl = dossierPanelRef.current;
+      if (!formEl || !dossierEl) return;
+
+      gsap.fromTo(
+        formEl,
+        { y: 28, opacity: 0.25 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: formEl,
+            start: 'top 86%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        dossierEl,
+        { y: 44, opacity: 0.25 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.72,
+          delay: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: dossierEl,
+            start: 'top 86%',
+            once: true,
+          },
+        }
+      );
+    },
+    { scope: sectionRef }
+  );
 
   const selectedObjects = SERVICE_DIVISIONS.filter((d) => selectedDivisions.includes(d.id));
   const currentPillarDivisions = SERVICE_DIVISIONS.filter((d) => d.pillar === activePickerPillar);
@@ -115,6 +168,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
 
   return (
     <section
+      ref={sectionRef}
       id="brief-builder"
       className="relative overflow-x-clip py-20 md:py-24 px-5 sm:px-8 md:px-10 idm-paper-surface border-t border-[#092344]/8"
     >
@@ -134,6 +188,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
           </p>
 
           <form
+            ref={formPanelRef}
             onSubmit={handleSubmit}
             className="mt-8 space-y-7 rounded-[24px] border border-[#092344]/10 bg-white p-5 sm:p-8"
           >
@@ -368,7 +423,7 @@ export const BriefBuilder: React.FC<BriefBuilderProps> = ({
         </div>
 
         {/* RIGHT: Sticky Navy Discovery Call Dossier */}
-        <div className="lg:col-span-5 min-w-0 lg:sticky lg:top-24">
+        <div ref={dossierPanelRef} className="lg:col-span-5 min-w-0 lg:sticky lg:top-24">
           <div className="relative rounded-[24px] idm-navy-panel p-6 sm:p-8">
             <div className="flex items-center justify-between pb-4 border-b border-white/12">
               <span className="font-mono-tabular text-[12px] text-[#FFD21E]">
@@ -554,13 +609,17 @@ export const SignatureFooter: React.FC<SignatureFooterProps> = ({
 
         {/* Full Monumental Signature Wordmark + Clean Selected Tiles */}
         <div className="relative mt-10 mb-8 py-4 select-none flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <p
+          <motion.p
             aria-hidden="true"
+            initial={{ y: 24, opacity: 0.25 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.68, ease: IDM_EASE }}
             className="font-display font-semibold tracking-[-0.045em] leading-[0.88] text-[#092344]"
             style={{ fontSize: 'clamp(2.1rem, 8.6vw, 7.6rem)' }}
           >
             IDM CREATIVE SPACE
-          </p>
+          </motion.p>
 
           <div
             aria-hidden="true"
